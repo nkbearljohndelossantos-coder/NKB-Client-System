@@ -1404,7 +1404,7 @@
                     const deliveryLabel = (chosenTitle === 'SALES ORDER' ? 'Delivery Due' : 'Delivery Date');
 
                     return `
-                        <tr class="item-row" data-product-id="${item.product_id}" data-item-id="${item.id || ''}" data-item-name="${escapeHtml(item.item_name || item.product_name || desc)}">
+                        <tr class="item-row" data-product-id="${item.product_id}" data-item-id="${item.id || ''}" data-item-name="${escapeHtml(item.item_name || item.product_name || desc)}" data-size="${escapeHtml(itemSize || '')}" data-delivery-date="${escapeHtml(itemDelDate || '')}">
                             <td class="td-desc cell-editable" contenteditable="false">
                                 <div class="prod-name">${escapeHtml(desc)}</div>
                                 ${itemDelDate ? `<div class="item-delivery-date" style="font-size: 8pt; color: #047857; font-weight: bold; margin-top: 2px;">🚚 ${deliveryLabel}: ${formatDateMMDDYYYY(itemDelDate)}</div>` : ''}
@@ -1581,12 +1581,15 @@
                 const itemsPayload = [];
                 itemRows.forEach(tr => {
                     const descEl = tr.querySelector('.td-desc');
+                    const sizeEl = tr.querySelector('.td-size');
                     const qtyEl = tr.querySelector('.td-qty');
                     const priceEl = tr.querySelector('.td-price');
                     if (descEl && qtyEl) {
                         const target_quantity = parseCleanNumber(qtyEl.textContent) || 1;
                         const unit_price = priceEl ? parseCleanNumber(priceEl.textContent) : 0;
                         const item_name = (descEl.querySelector('.prod-name')?.textContent || descEl.childNodes[0]?.textContent || descEl.textContent).trim();
+                        const rawSize = sizeEl ? sizeEl.textContent.trim() : '';
+                        const item_size = (rawSize && rawSize !== '—' && rawSize !== '-') ? rawSize : null;
                         const matched = rawPoData?.items?.find(it => 
                             (tr.dataset.productId && it.product_id === tr.dataset.productId) ||
                             (it.product_name || it.name) === item_name || 
@@ -1597,8 +1600,10 @@
                             itemsPayload.push({
                                 product_id: productId,
                                 item_name: tr.dataset.itemName || matched?.item_name || item_name,
+                                size: item_size,
                                 target_quantity: Math.max(1, target_quantity),
-                                unit_price: unit_price !== undefined ? unit_price : (matched?.unit_price || 0)
+                                unit_price: unit_price !== undefined ? unit_price : (matched?.unit_price || 0),
+                                delivery_date: tr.dataset.deliveryDate || matched?.delivery_date || null
                             });
                         }
                     }

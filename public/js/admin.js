@@ -8319,12 +8319,13 @@ async function openCreatePOModal(options = {}) {
                         <table class="w-full text-left text-xs min-w-[1020px] border-collapse">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-[11px]">
                                 <tr>
-                                    <th class="py-2.5 px-2.5" style="width: 14%;">Description</th>
-                                    <th class="py-2.5 px-2.5" style="width: 22%;">Item</th>
-                                    <th class="py-2.5 px-1.5 text-right" style="width: 6%;">Stock</th>
-                                    <th class="py-2.5 px-1.5 text-right" style="width: 6%;">Cost</th>
+                                    <th class="py-2.5 px-2.5" style="width: 13%;">Description</th>
+                                    <th class="py-2.5 px-2.5" style="width: 19%;">Item</th>
+                                    <th class="py-2.5 px-1.5 text-center" style="width: 8%;">Net Content</th>
+                                    <th class="py-2.5 px-1.5 text-right" style="width: 5%;">Stock</th>
+                                    <th class="py-2.5 px-1.5 text-right" style="width: 5%;">Cost</th>
                                     <th class="py-2.5 px-1.5 text-center" style="width: 5%;">UOM</th>
-                                    <th class="py-2.5 px-1.5 text-right" style="width: 7%;">Quantity</th>
+                                    <th class="py-2.5 px-1.5 text-right" style="width: 6%;">Quantity</th>
                                     <th class="py-2.5 px-1.5 text-right" style="width: 7%;">Price</th>
                                     <th class="py-2.5 px-1.5 text-right" style="width: 8%;">Subtotal</th>
                                     <th class="py-2.5 px-1 text-center" style="width: 5%;">Inclusive</th>
@@ -8712,6 +8713,7 @@ function addAdminPOLineItem(initial = {}) {
 
     adminPOLineItems.push({
         product_id: prod.id,
+        size: initial.size !== undefined ? initial.size : (prod.size || ''),
         description: initial.description || '',
         stock: initial.stock !== undefined ? initial.stock : 0,
         cost: initial.cost !== undefined ? initial.cost : 0,
@@ -8750,9 +8752,16 @@ function updateAdminPOLineItem(index, field, value) {
         if (prod) {
             item.unit_price = Number(prod.default_price || 0);
             item.uom = prod.unit || 'PC';
+            if (!item._customSizeEntered) {
+                item.size = prod.size || '';
+            }
         }
         renderAdminPOLineItems();
         calculateAdminPOTotals();
+        return;
+    } else if (field === 'size') {
+        item.size = value;
+        item._customSizeEntered = true;
         return;
     } else if (field === 'description') {
         item.description = value;
@@ -8919,7 +8928,7 @@ function renderAdminPOLineItems() {
     if (!tbody) return;
 
     if (adminPOCatalog.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-amber-600 font-medium bg-amber-50/50 rounded-lg">⚠️ No products available in this client's catalog.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-6 text-center text-amber-600 font-medium bg-amber-50/50 rounded-lg">⚠️ No products available in this client's catalog.</td></tr>`;
         calculateAdminPOTotals();
         return;
     }
@@ -8949,6 +8958,14 @@ function renderAdminPOLineItems() {
                             </option>
                         `).join('')}
                     </select>
+                </td>
+                <td class="py-2 px-1 text-center">
+                    <input type="text" 
+                           value="${item.size ? item.size.replace(/"/g, '&quot;') : ''}" 
+                           oninput="updateAdminPOLineItem(${idx}, 'size', this.value)" 
+                           placeholder="e.g. 50ml" 
+                           class="w-full px-1 py-1.5 border border-slate-300 rounded text-xs text-center font-mono text-slate-800"
+                           title="Net Content / Size">
                 </td>
                 <td class="py-2 px-1.5 text-right">
                     <input type="number" step="any" readonly value="${Number(item.stock || 0).toFixed(2)}" class="w-full px-1 py-1.5 border border-slate-200 rounded text-xs text-right bg-slate-50 text-slate-500 font-mono">
@@ -9086,6 +9103,7 @@ async function submitCreatePO(e, targetStatus = 'PENDING') {
                     return {
                         product_id: item.product_id,
                         item_name: prod ? prod.name : undefined,
+                        size: item.size || (prod ? prod.size : undefined),
                         target_quantity: item.target_quantity,
                         unit_price: Math.round(Number(item.unit_price || 0) * 100) / 100,
                         delivery_date: item.delivery_date ? item.delivery_date.trim() : undefined,

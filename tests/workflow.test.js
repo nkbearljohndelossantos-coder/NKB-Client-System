@@ -4781,6 +4781,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
                     {
                         product_id: prodRow.id,
                         item_name: `${prodRow.name} - Batch 1`,
+                        size: '50ml',
                         target_quantity: 600,
                         unit_price: 150.00,
                         delivery_date: '2026-11-20'
@@ -4788,6 +4789,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
                     {
                         product_id: prodRow.id,
                         item_name: `${prodRow.name} - Batch 2`,
+                        size: '100ml',
                         target_quantity: 900,
                         unit_price: 145.00
                     }
@@ -4799,10 +4801,12 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         const orderId = createRes.body.data.id;
         assert.ok(orderId);
         assert.strictEqual(createRes.body.data.expected_delivery_date, deliveryDate);
+        assert.strictEqual(createRes.body.data.items[0].size, '50ml');
+        assert.strictEqual(createRes.body.data.items[1].size, '100ml');
         assert.strictEqual(createRes.body.data.items[0].delivery_date, '2026-11-20');
         assert.strictEqual(createRes.body.data.items[1].delivery_date, null);
 
-        // 2. Fetch order via GET /api/orders/:id and verify both line items exist
+        // 2. Fetch order via GET /api/orders/:id and verify both line items exist with edited net content
         const fetchRes = await request(app)
             .get(`/api/orders/${orderId}`)
             .set('Authorization', `Bearer ${adminToken}`);
@@ -4812,12 +4816,14 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.strictEqual(fetchRes.body.data.items.length, 2, 'Must contain 2 line items');
         assert.strictEqual(fetchRes.body.data.items[0].product_id, prodRow.id);
         assert.strictEqual(fetchRes.body.data.items[1].product_id, prodRow.id);
+        assert.strictEqual(fetchRes.body.data.items[0].size, '50ml');
+        assert.strictEqual(fetchRes.body.data.items[1].size, '100ml');
         assert.strictEqual(fetchRes.body.data.items[0].target_quantity, 600);
         assert.strictEqual(fetchRes.body.data.items[1].target_quantity, 900);
         assert.strictEqual(fetchRes.body.data.items[0].delivery_date, '2026-11-20');
         assert.strictEqual(fetchRes.body.data.items[1].delivery_date, null);
 
-        // 3. Update order via PUT /api/orders/:id with duplicate products and updated delivery date
+        // 3. Update order via PUT /api/orders/:id with duplicate products, edited net contents and updated delivery date
         const updatedDeliveryDate = '2026-12-01';
         const updateRes = await request(app)
             .put(`/api/orders/${orderId}`)
@@ -4828,6 +4834,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
                     {
                         product_id: prodRow.id,
                         item_name: `${prodRow.name} - Revised Batch 1`,
+                        size: '75ml',
                         target_quantity: 700,
                         unit_price: 150.00,
                         delivery_date: '2026-12-05'
@@ -4835,6 +4842,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
                     {
                         product_id: prodRow.id,
                         item_name: `${prodRow.name} - Revised Batch 2`,
+                        size: '150ml',
                         target_quantity: 1100,
                         unit_price: 145.00
                     }
@@ -4845,6 +4853,8 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.strictEqual(updateRes.body.success, true);
         assert.strictEqual(updateRes.body.data.expected_delivery_date, updatedDeliveryDate);
         assert.strictEqual(updateRes.body.data.items.length, 2);
+        assert.strictEqual(updateRes.body.data.items[0].size, '75ml');
+        assert.strictEqual(updateRes.body.data.items[1].size, '150ml');
         assert.strictEqual(updateRes.body.data.items[0].target_quantity, 700);
         assert.strictEqual(updateRes.body.data.items[1].target_quantity, 1100);
         assert.strictEqual(updateRes.body.data.items[0].delivery_date, '2026-12-05');
@@ -4863,7 +4873,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.strictEqual(joBatchRes.body.success, true);
         assert.strictEqual(joBatchRes.body.count, 2, 'Should create 2 distinct Job Orders for both lines');
 
-        // 5. Verify /api/job-orders/po/:poId returns both duplicate items in exact PO order
+        // 5. Verify /api/job-orders/po/:poId returns both duplicate items with edited net content
         const soDataRes = await request(app)
             .get(`/api/job-orders/po/${orderId}`)
             .set('Authorization', `Bearer ${adminToken}`);
@@ -4872,6 +4882,8 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.strictEqual(soDataRes.body.data.items.length, 2, 'SO data must contain both line items without collapsing duplicates');
         assert.strictEqual(soDataRes.body.data.items[0].target_quantity, 700);
         assert.strictEqual(soDataRes.body.data.items[1].target_quantity, 1100);
+        assert.strictEqual(soDataRes.body.data.items[0].size, '75ml', 'SO item must carry edited net content');
+        assert.strictEqual(soDataRes.body.data.items[1].size, '150ml', 'SO item must carry edited net content');
         assert.strictEqual(soDataRes.body.data.items[0].product_name, `${prodRow.name} - Revised Batch 1`, 'SO item must preserve original product and brand name');
         assert.strictEqual(soDataRes.body.data.items[0].delivery_date, '2026-12-05', 'SO item must carry delivery_date');
 
@@ -4879,6 +4891,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         const printPoHtml = fs.readFileSync(path.join(__dirname, '../public/print-po.html'), 'utf8');
         assert.ok(printPoHtml.includes('Net Content'), 'print-po.html must display Net Content header');
         assert.ok(printPoHtml.includes('Delivery Date:'), 'print-po.html must include Delivery Date metadata');
+        assert.ok(printPoHtml.includes('item_size'), 'print-po.html must save edited item_size');
 
         const printJoHtml = fs.readFileSync(path.join(__dirname, '../public/print-jo.html'), 'utf8');
         assert.ok(printJoHtml.includes('Net Content'), 'print-jo.html must display Net Content header');
@@ -4888,12 +4901,15 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
 
         const adminJs = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
         assert.ok(adminJs.includes('create-po-delivery-date'), 'admin.js must contain create-po-delivery-date input');
+        assert.ok(adminJs.includes('Net Content'), 'admin.js must contain Net Content column in PO creation table');
 
         const clientHtml = fs.readFileSync(path.join(__dirname, '../public/client.html'), 'utf8');
         assert.ok(clientHtml.includes('client-delivery-date'), 'client.html must contain client-delivery-date input');
+        assert.ok(clientHtml.includes('Net Content'), 'client.html must contain Net Content in cart table');
 
         const clientJs = fs.readFileSync(path.join(__dirname, '../public/js/client.js'), 'utf8');
         assert.ok(clientJs.includes('duplicateClientCartItem'), 'client.js must include duplicateClientCartItem');
+        assert.ok(clientJs.includes('updateClientCartSize'), 'client.js must include updateClientCartSize');
 
         const appJs = fs.readFileSync(path.join(__dirname, '../public/js/app.js'), 'utf8');
         assert.ok(appJs.includes('Net Content'), 'app.js view modal must include Net Content');

@@ -1979,6 +1979,7 @@ async function openEditPOModal(poId) {
 
     editPOLineItems = (po.items || []).map(it => ({
         product_id: it.product_id,
+        size: it.size || '',
         target_quantity: it.target_quantity,
         unit_price: Number(it.unit_price || 0),
         delivery_date: it.delivery_date ? (it.delivery_date.includes('T') ? it.delivery_date.split('T')[0] : it.delivery_date) : ''
@@ -1990,6 +1991,7 @@ async function openEditPOModal(poId) {
     if (editPOLineItems.length === 0 && editPOCatalog.length > 0) {
         editPOLineItems.push({
             product_id: editPOCatalog[0].id,
+            size: editPOCatalog[0].size || '',
             target_quantity: 1000,
             unit_price: Number(editPOCatalog[0].default_price || 0),
             delivery_date: deliveryDateFormatted || ''
@@ -2174,6 +2176,7 @@ async function openEditPOModal(poId) {
                                     <thead class="bg-slate-50/90 backdrop-blur-sm border-b border-slate-200 text-slate-500 font-medium text-[11px] uppercase tracking-wider sticky top-0 z-10 shadow-sm">
                                         <tr>
                                             <th class="py-3 px-3.5">Product</th>
+                                            <th class="py-3 px-3.5 w-28 text-center">Net Content</th>
                                             <th class="py-3 px-3.5 w-32">Target Qty (pcs)</th>
                                             <th class="py-3 px-3.5 w-36">Unit Price (₱)</th>
                                             <th class="py-3 px-3.5 w-36">Delivery Date</th>
@@ -2507,7 +2510,7 @@ function renderEditPOLineItems() {
     if (!tbody) return;
 
     if (editPOCatalog.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-amber-600 font-medium bg-amber-50/50 rounded-lg">⚠️ No products available in this client's catalog.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-amber-600 font-medium bg-amber-50/50 rounded-lg">⚠️ No products available in this client's catalog.</td></tr>`;
         const elTotalItems = document.getElementById('edit-po-total-items');
         if (elTotalItems) elTotalItems.textContent = '0';
         const elTotalQty = document.getElementById('edit-po-total-qty');
@@ -2535,6 +2538,14 @@ function renderEditPOLineItems() {
                             </option>
                         `).join('')}
                     </select>
+                </td>
+                <td class="py-3 px-2">
+                    <input type="text"
+                           value="${item.size ? item.size.replace(/"/g, '&quot;') : ''}"
+                           oninput="updateEditPOLineItem(${idx}, 'size', this.value)"
+                           placeholder="e.g. 50ml"
+                           class="w-full px-2 py-2 border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-mono text-center text-slate-800 tracking-normal focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition shadow-sm"
+                           title="Net Content / Size">
                 </td>
                 <td class="py-3 px-3.5">
                     <input type="number" min="1" step="1" 
@@ -2587,6 +2598,7 @@ function addEditPOLineItem() {
     const orderDeliveryDate = document.getElementById('edit-po-delivery-date')?.value || '';
     editPOLineItems.push({
         product_id: defaultProd.id,
+        size: defaultProd.size || '',
         target_quantity: 1000,
         unit_price: Number(defaultProd.default_price || 0),
         delivery_date: orderDeliveryDate
@@ -2610,8 +2622,15 @@ function updateEditPOLineItem(index, field, value) {
         editPOLineItems[index].product_id = value;
         if (prod) {
             editPOLineItems[index].unit_price = Number(prod.default_price || 0);
+            if (!editPOLineItems[index]._customSizeEntered) {
+                editPOLineItems[index].size = prod.size || '';
+            }
         }
         renderEditPOLineItems();
+        return;
+    } else if (field === 'size') {
+        editPOLineItems[index].size = value;
+        editPOLineItems[index]._customSizeEntered = true;
         return;
     } else if (field === 'target_quantity') {
         editPOLineItems[index].target_quantity = parseInt(value, 10) || 0;
@@ -2810,6 +2829,7 @@ async function submitEditPO(e) {
                     return {
                         product_id: item.product_id,
                         item_name: prod ? (prod.clean_name || prod.name) : (item.item_name || item.name || undefined),
+                        size: item.size || (prod ? prod.size : undefined),
                         target_quantity: Math.max(1, parseInt(item.target_quantity) || 1),
                         unit_price: item.unit_price !== undefined ? Number(item.unit_price) : undefined,
                         delivery_date: item.delivery_date ? item.delivery_date.trim() : undefined,

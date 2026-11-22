@@ -233,7 +233,9 @@ router.get('/orders', requireScope('orders:read'), (req, res) => {
         for (const order of orders) {
             order.items = db.prepare(`
                 SELECT poi.id, poi.product_id, poi.item_name, poi.target_quantity,
-                       poi.unit_price, poi.subtotal, p.sku as product_sku, p.name as standard_name
+                       poi.unit_price, poi.subtotal, poi.delivery_date,
+                       COALESCE(NULLIF(poi.size, ''), p.size, '') as size,
+                       p.sku as product_sku, p.name as standard_name
                 FROM purchase_order_items poi
                 JOIN products p ON poi.product_id = p.id
                 WHERE poi.po_id = ?
@@ -281,7 +283,7 @@ router.get('/orders/:id', requireScope('orders:read'), (req, res) => {
         }
 
         order.items = db.prepare(`
-            SELECT poi.*, p.sku as product_sku, p.name as product_name, p.category as product_category
+            SELECT poi.*, COALESCE(NULLIF(poi.size, ''), p.size, '') as size, p.sku as product_sku, p.name as product_name, p.category as product_category
             FROM purchase_order_items poi
             JOIN products p ON poi.product_id = p.id
             WHERE poi.po_id = ?
@@ -385,6 +387,12 @@ router.post('/orders', requireScope('orders:write'), (req, res) => {
             const minAllowedQty = Math.floor(targetQty * (1 - tolerance / 100));
             const maxAllowedQty = Math.ceil(targetQty * (1 + tolerance / 100));
 
+            const itemSize = (item.size !== undefined && item.size !== null && String(item.size).trim() !== '')
+                ? String(item.size).trim()
+                : ((item.net_content !== undefined && item.net_content !== null && String(item.net_content).trim() !== '')
+                    ? String(item.net_content).trim()
+                    : (product.size || null));
+
             preparedItems.push({
                 product_id: product.id,
                 item_name: item.item_name || product.name,
@@ -393,7 +401,8 @@ router.post('/orders', requireScope('orders:write'), (req, res) => {
                 max_allowed_quantity: maxAllowedQty,
                 unit_price: unitPrice,
                 subtotal: lineSubtotal,
-                delivery_date: (item.delivery_date || item.expected_delivery_date || '').trim() || null
+                delivery_date: (item.delivery_date || item.expected_delivery_date || '').trim() || null,
+                size: itemSize
             });
         }
 
@@ -426,12 +435,12 @@ router.post('/orders', requireScope('orders:write'), (req, res) => {
 
             const itemStmt = db.prepare(`
                 INSERT INTO purchase_order_items (
-                    id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date, size
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `);
 
             for (const pi of preparedItems) {
-                itemStmt.run(uuidv4(), orderId, pi.product_id, pi.item_name, pi.target_quantity, pi.min_allowed_quantity, pi.max_allowed_quantity, pi.unit_price, pi.subtotal, pi.delivery_date || null);
+                itemStmt.run(uuidv4(), orderId, pi.product_id, pi.item_name, pi.target_quantity, pi.min_allowed_quantity, pi.max_allowed_quantity, pi.unit_price, pi.subtotal, pi.delivery_date || null, pi.size || null);
             }
         });
 

@@ -100,7 +100,7 @@ function getClientConsolidatedJOData(clientId, specificPoId = null, specificJoId
     // 3. All ordered products across active POs for this client
     let poItemQuery = `
         SELECT poi.*, po.po_number, po.po_date, po.expected_delivery_date, po.notes as po_notes,
-               p.name as product_name, p.sku, p.unit, COALESCE(p.size, '') as size,
+               p.name as product_name, p.sku, p.unit, COALESCE(NULLIF(poi.size, ''), p.size, '') as size,
                CASE 
                    WHEN poi.item_name IS NOT NULL AND poi.item_name != '' AND (p.name LIKE '%' || poi.item_name AND p.name != poi.item_name) THEN p.name
                    ELSE COALESCE(poi.item_name, cpp.custom_name, p.name)

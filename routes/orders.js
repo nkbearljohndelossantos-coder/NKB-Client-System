@@ -396,7 +396,7 @@ router.get('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
                END as product_name, 
                COALESCE(cpp.custom_sku, p.sku) as sku, 
                p.unit, 
-               COALESCE(p.size, '') as size,
+               COALESCE(NULLIF(poi.size, ''), p.size, '') as size,
                p.category, 
                COALESCE(cpp.custom_formula_code, p.formula_code) as formula_code, 
                p.shelf_life_months,
@@ -602,6 +602,11 @@ router.post('/', authenticateToken, enforceClientIsolation, (req, res) => {
             const itemDeliveryDate = (item.delivery_date !== undefined && item.delivery_date !== null && String(item.delivery_date).trim() !== '')
                 ? String(item.delivery_date).trim()
                 : ((item.expected_delivery_date !== undefined && item.expected_delivery_date !== null && String(item.expected_delivery_date).trim() !== '') ? String(item.expected_delivery_date).trim() : null);
+            const itemSize = (item.size !== undefined && item.size !== null && String(item.size).trim() !== '')
+                ? String(item.size).trim()
+                : ((item.net_content !== undefined && item.net_content !== null && String(item.net_content).trim() !== '')
+                    ? String(item.net_content).trim()
+                    : (product.size || null));
 
             processedItems.push({
                 id: uuidv4(),
@@ -613,7 +618,8 @@ router.post('/', authenticateToken, enforceClientIsolation, (req, res) => {
                 maxAllowedQuantity: maxQty,
                 unitPrice,
                 subtotal: lineSubtotal,
-                deliveryDate: itemDeliveryDate
+                deliveryDate: itemDeliveryDate,
+                size: itemSize
             });
         }
 
@@ -708,8 +714,8 @@ router.post('/', authenticateToken, enforceClientIsolation, (req, res) => {
 
         const insertItemStmt = db.prepare(`
             INSERT INTO purchase_order_items
-            (id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date, size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         for (const it of processedItems) {
@@ -723,7 +729,8 @@ router.post('/', authenticateToken, enforceClientIsolation, (req, res) => {
                 it.maxAllowedQuantity ?? 0,
                 it.unitPrice ?? 0,
                 it.subtotal ?? 0,
-                it.deliveryDate || null
+                it.deliveryDate || null,
+                it.size || null
             );
         }
 
@@ -753,7 +760,7 @@ router.post('/', authenticateToken, enforceClientIsolation, (req, res) => {
         const orderItems = db.prepare(`
             SELECT poi.*, 
                    COALESCE(poi.item_name, p.name) as product_name, 
-                   p.sku, p.unit, COALESCE(p.size, '') as size, p.category
+                   p.sku, p.unit, COALESCE(NULLIF(poi.size, ''), p.size, '') as size, p.category
             FROM purchase_order_items poi
             LEFT JOIN products p ON poi.product_id = p.id
             WHERE poi.po_id = ?
@@ -883,6 +890,11 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
                 const itemDeliveryDate = (item.delivery_date !== undefined && item.delivery_date !== null && String(item.delivery_date).trim() !== '')
                     ? String(item.delivery_date).trim()
                     : ((item.expected_delivery_date !== undefined && item.expected_delivery_date !== null && String(item.expected_delivery_date).trim() !== '') ? String(item.expected_delivery_date).trim() : null);
+                const itemSize = (item.size !== undefined && item.size !== null && String(item.size).trim() !== '')
+                    ? String(item.size).trim()
+                    : ((item.net_content !== undefined && item.net_content !== null && String(item.net_content).trim() !== '')
+                        ? String(item.net_content).trim()
+                        : (product.size || null));
 
                 processedItems.push({
                     id: uuidv4(),
@@ -894,7 +906,8 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
                     maxAllowedQuantity: maxQty,
                     unitPrice,
                     subtotal: lineSubtotal,
-                    deliveryDate: itemDeliveryDate
+                    deliveryDate: itemDeliveryDate,
+                    size: itemSize
                 });
             }
         } else {
@@ -915,8 +928,8 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
 
             const insertItemStmt = db.prepare(`
                 INSERT INTO purchase_order_items
-                (id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (id, po_id, product_id, item_name, target_quantity, min_allowed_quantity, max_allowed_quantity, unit_price, subtotal, delivery_date, size)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `);
 
             // Synchronize existing Job Orders for items in this PO (supporting multiple occurrences of same product)
@@ -925,6 +938,9 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
                 const itDelDate = (it.deliveryDate !== undefined && it.deliveryDate !== null)
                     ? it.deliveryDate
                     : ((it.delivery_date !== undefined && it.delivery_date !== null) ? it.delivery_date : null);
+                const itSize = (it.size !== undefined && it.size !== null)
+                    ? it.size
+                    : ((it.net_content !== undefined && it.net_content !== null) ? it.net_content : null);
                 const itTargetQty = (it.targetQuantity !== undefined && it.targetQuantity !== null)
                     ? it.targetQuantity
                     : ((it.target_quantity !== undefined && it.target_quantity !== null) ? it.target_quantity : 0);
@@ -954,7 +970,8 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
                     itMaxQty,
                     itUnitPrice,
                     itSubtotal,
-                    itDelDate
+                    itDelDate,
+                    itSize
                 );
 
                 const availableJOs = db.prepare('SELECT id FROM job_orders WHERE po_id = ? AND product_id = ? ORDER BY created_at ASC').all(id, it.productId ?? it.product_id);
@@ -1158,7 +1175,7 @@ router.put('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
         const orderItems = db.prepare(`
             SELECT poi.*, 
                    COALESCE(poi.item_name, p.name) as product_name, 
-                   p.sku, p.unit, COALESCE(p.size, '') as size, p.category
+                   p.sku, p.unit, COALESCE(NULLIF(poi.size, ''), p.size, '') as size, p.category
             FROM purchase_order_items poi
             LEFT JOIN products p ON poi.product_id = p.id
             WHERE poi.po_id = ?

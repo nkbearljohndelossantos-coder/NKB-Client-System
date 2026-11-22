@@ -298,6 +298,7 @@ function addToClientCart(productId) {
         product_id: prod.id,
         name: prod.name,
         sku: prod.effective_sku || prod.sku,
+        size: prod.size || '',
         unit_price: Number(prod.default_price || 0),
         target_quantity: qty,
         delivery_date: defaultDeliveryDate
@@ -322,6 +323,13 @@ function updateClientCartQty(index, newQty) {
     }
 }
 
+function updateClientCartSize(index, value) {
+    if (clientCartItems[index]) {
+        clientCartItems[index].size = value ? value.trim() : '';
+    }
+}
+window.updateClientCartSize = updateClientCartSize;
+
 function updateClientCartDeliveryDate(index, value) {
     if (clientCartItems[index]) {
         clientCartItems[index].delivery_date = value ? value.trim() : null;
@@ -344,7 +352,7 @@ function renderClientCart() {
     if (!tbody) return;
 
     if (clientCartItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-medium">No products added yet. Click "+ Add to PO" on any product to the left.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-medium">No products added yet. Click "+ Add to PO" on any product to the left.</td></tr>`;
     } else {
         tbody.innerHTML = clientCartItems.map((item, idx) => {
             const lineSubtotal = (item.target_quantity || 0) * (item.unit_price || 0);
@@ -356,6 +364,14 @@ function renderClientCart() {
                     <td class="py-2.5 px-3">
                         <div class="font-black text-slate-950 text-xs">${item.name}</div>
                         <div class="text-[10px] text-indigo-900 font-bold font-mono bg-indigo-50 border border-indigo-200 px-1 rounded inline-block mt-0.5">${item.sku}</div>
+                    </td>
+                    <td class="py-2.5 px-2 text-center">
+                        <input type="text" 
+                               value="${item.size ? item.size.replace(/"/g, '&quot;') : ''}" 
+                               oninput="updateClientCartSize(${idx}, this.value)" 
+                               placeholder="e.g. 50ml"
+                               class="w-24 px-2 py-1 border border-slate-300 rounded-lg text-xs font-medium text-slate-900 text-center focus:ring-2 focus:ring-indigo-500"
+                               title="Net Content / Size">
                     </td>
                     <td class="py-2.5 px-2">
                         <input type="number" min="1" step="1" 
@@ -402,6 +418,7 @@ function duplicateClientCartItem(index) {
         product_id: item.product_id,
         name: item.name,
         sku: item.sku,
+        size: item.size || '',
         unit_price: item.unit_price,
         target_quantity: item.target_quantity,
         delivery_date: item.delivery_date || null
@@ -430,6 +447,7 @@ async function submitClientPO(e) {
         notes,
         items: clientCartItems.map(item => ({
             product_id: item.product_id,
+            size: item.size || undefined,
             target_quantity: item.target_quantity,
             unit_price: Math.round(Number(item.unit_price || 0) * 100) / 100,
             delivery_date: item.delivery_date ? item.delivery_date.trim() : undefined
