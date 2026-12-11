@@ -20464,7 +20464,7 @@ function renderPOMonitorReceipts(orders) {
 }
 
 /**
- * Captures a crisp 960px-wide PO Monitor receipt as one JPEG image and sends it to the configured Telegram group.
+ * Captures a clean, high-contrast PO/SO receipt JPEG matching the standard Sales Order slip and sends it to the Telegram group.
  */
 async function sendPOMonitorReceiptToTelegram(cardIdx, poId, btnEl) {
     if (typeof window.html2canvas !== 'function') {
@@ -20483,63 +20483,49 @@ async function sendPOMonitorReceiptToTelegram(cardIdx, poId, btnEl) {
     const isVyuceutical = Number(po.is_vyuceutical_ops) === 1 || (po.company_name && po.company_name.toLowerCase().includes('vyuceutical'));
     const clientName = po.company_name || 'Customer';
     const vyuContact = (po.contact_person || '').trim();
-    const orderDate = po.po_date || po.order_date || (po.created_at ? po.created_at.slice(0, 10) : 'N/A');
-    const deliveryDate = po.expected_delivery_date || po.target_delivery_date || 'Standard Lead Time';
-    const terms = po.form_of_payment || po.payment_terms || 'COD';
-    const clientAddress = po.client_address || po.delivery_address || 'Cavite / NCR, Philippines';
-    const clientTin = po.client_tin || (isVyuceutical ? '800-189-847-00000' : '000-000-000-00000');
-    const userRole = NKB.user ? NKB.user.role : '';
-    const canViewPrices = ['ADMIN', 'SUPER_ADMIN', 'IT_ADMIN', 'CEO', 'ACCOUNTING'].includes(userRole);
+    const displayCustomer = (isVyuceutical && vyuContact) ? `Vyuceutical OPC - ${vyuContact}` : clientName;
+    const headerTitle = (isVyuceutical && vyuContact) ? `VYUCEUTICAL OPC - ${vyuContact.toUpperCase()}` : (isVyuceutical ? 'VYUCEUTICAL OPC' : 'NKB MANUFACTURING CORPORATION');
+
+    const rawDate = po.po_date || po.order_date || (po.created_at ? po.created_at.slice(0, 10) : '');
+    let formattedDate = '—';
+    if (rawDate && /^\d{4}-\d{2}-\d{2}/.test(rawDate)) {
+        const [y, m, d] = rawDate.slice(0, 10).split('-');
+        formattedDate = `${m}/${d}/${y}`;
+    } else if (rawDate) {
+        formattedDate = rawDate;
+    }
+
+    const rawDelDate = po.expected_delivery_date || po.target_delivery_date || '';
+    let formattedDelDate = '—';
+    if (rawDelDate && /^\d{4}-\d{2}-\d{2}/.test(rawDelDate)) {
+        const [y, m, d] = rawDelDate.slice(0, 10).split('-');
+        formattedDelDate = `${m}/${d}/${y}`;
+    } else if (rawDelDate) {
+        formattedDelDate = rawDelDate;
+    }
+
+    const clientAddress = po.client_address || po.delivery_address || 'Phils.';
 
     const items = Array.isArray(po.items) ? po.items : [];
-    let subtotalCalc = 0;
     const itemRowsHtml = items.map(it => {
         const qty = Number(it.target_quantity || it.quantity || 0);
-        const del = Number(it.delivered_quantity != null ? it.delivered_quantity : (it.total_delivered || 0));
-        const pct = qty > 0 ? Math.min(100, Math.round((del / qty) * 100)) : (del > 0 ? 100 : 0);
-        const barColor = (po.status === 'COMPLETED' || (del >= qty && qty > 0)) ? '#10b981' : (del > 0 ? '#f59e0b' : '#cbd5e1');
-        const unit = it.unit || 'pcs';
-        const size = it.size || it.size_ml || '-';
-        const price = Number(it.unit_price || 0);
-        const lineSub = qty * price;
-        subtotalCalc += lineSub;
+        const uomRaw = (it.unit || 'PC').toUpperCase();
+        const uom = uomRaw === 'PCS' ? 'PC' : uomRaw;
+        const size = (it.size || it.size_ml || '').trim() || '—';
+        const sku = (it.sku || '').trim();
 
         return `
-            <tr style="border-bottom:1px solid #e2e8f0;">
-                <td style="padding:10px 12px;vertical-align:top;">
-                    <div style="font-size:14px;font-weight:800;color:#0f172a;text-transform:uppercase;line-height:1.35;">${NKB.escapeHtml(it.product_name || 'Product')}</div>
-                    <div style="margin-top:4px;font-size:12px;color:#475569;font-family:monospace;line-height:1.35;">
-                        <span style="background:#f1f5f9;padding:2px 6px;border:1px solid #cbd5e1;border-radius:4px;">${NKB.escapeHtml(it.sku || 'SKU')}</span>
-                        ${it.formula_code ? ` <span style="background:#eef2ff;color:#4338ca;padding:2px 6px;border:1px solid #c7d2fe;border-radius:4px;">FC: ${NKB.escapeHtml(it.formula_code)}</span>` : ''}
-                        ${it.delivery_date ? ` <span style="background:#ecfdf5;color:#065f46;padding:2px 6px;border:1px solid #a7f3d0;border-radius:4px;">Due: ${NKB.formatDate(it.delivery_date)}</span>` : ''}
-                    </div>
-                    <div style="margin-top:6px;max-width:280px;">
-                        <div style="display:flex;justify-content:space-between;font-size:12px;font-family:monospace;font-weight:700;color:#334155;margin-bottom:3px;line-height:1.3;">
-                            <span>Delivered: ${NKB.formatNumber(del)} / ${NKB.formatNumber(qty)}</span>
-                            <span style="color:${pct >= 100 ? '#047857' : (del > 0 ? '#b45309' : '#64748b')};">${pct}%</span>
-                        </div>
-                        <div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-                            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:999px;"></div>
-                        </div>
-                    </div>
+            <tr style="border-bottom:1px solid #cbd5e1;">
+                <td style="padding:10px 8px 10px 0;vertical-align:middle;">
+                    <span style="font-size:16px;font-weight:700;color:#0f172a;text-transform:uppercase;">${NKB.escapeHtml(it.product_name || 'Product')}</span>
+                    ${sku ? ` <span style="font-size:13px;font-weight:600;color:#334155;font-family:monospace;">(SKU: ${NKB.escapeHtml(sku)})</span>` : ''}
                 </td>
-                <td style="padding:10px 10px;text-align:center;vertical-align:top;font-size:13px;font-weight:700;color:#334155;white-space:nowrap;">${NKB.escapeHtml(size)}</td>
-                <td style="padding:10px 10px;text-align:right;vertical-align:top;font-size:14px;font-weight:800;color:#0f172a;font-family:monospace;white-space:nowrap;">${NKB.formatNumber(qty)}</td>
-                <td style="padding:10px 10px;text-align:left;vertical-align:top;font-size:13px;font-weight:700;color:#475569;white-space:nowrap;">${NKB.escapeHtml(unit)}</td>
-                ${canViewPrices ? `
-                    <td style="padding:10px 10px;text-align:right;vertical-align:top;font-size:13px;font-weight:700;color:#1e293b;font-family:monospace;white-space:nowrap;">₱${price.toFixed(2)}</td>
-                    <td style="padding:10px 12px;text-align:right;vertical-align:top;font-size:14px;font-weight:800;color:#0f172a;font-family:monospace;white-space:nowrap;">₱${lineSub.toFixed(2)}</td>
-                ` : ''}
+                <td style="padding:10px 8px;text-align:center;vertical-align:middle;font-size:15px;font-weight:600;color:#0f172a;white-space:nowrap;">${NKB.escapeHtml(size)}</td>
+                <td style="padding:10px 6px;text-align:right;vertical-align:middle;font-size:16px;font-weight:700;color:#0f172a;white-space:nowrap;">${qty.toFixed(2)}</td>
+                <td style="padding:10px 0 10px 6px;text-align:left;vertical-align:middle;font-size:15px;font-weight:700;color:#0f172a;white-space:nowrap;">${NKB.escapeHtml(uom)}</td>
             </tr>
         `;
     }).join('');
-
-    const subtotalVal = (po.subtotal !== null && po.subtotal !== undefined) ? Number(po.subtotal) : subtotalCalc;
-    const taxVal = Number(po.tax_amount || 0);
-    const discountVal = Number(po.discount_amount || 0);
-    const paymentMadeVal = Number(po.payment_made || 0);
-    const grandTotalVal = (po.grand_total !== null && po.grand_total !== undefined) ? Number(po.grand_total) : (subtotalVal + taxVal - discountVal);
-    const totalBalanceVal = Math.max(0, grandTotalVal - paymentMadeVal);
 
     const origHtml = btnEl ? btnEl.innerHTML : '';
     let snapshotWrap = null;
@@ -20551,96 +20537,64 @@ async function sendPOMonitorReceiptToTelegram(cardIdx, poId, btnEl) {
         }
 
         snapshotWrap = document.createElement('div');
-        snapshotWrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:960px;background:#ffffff;color:#0f172a;padding:32px 36px;font-family:Arial,Helvetica,sans-serif;line-height:1.45;z-index:-1;box-sizing:border-box;';
+        snapshotWrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:780px;background:#ffffff;color:#0f172a;padding:34px 36px;font-family:Arial,Helvetica,sans-serif;line-height:1.4;z-index:-1;box-sizing:border-box;';
         snapshotWrap.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:2px solid #cbd5e1;">
-                <div style="font-size:13px;font-weight:800;color:#0f172a;">
-                    <span style="display:inline-block;background:#0f172a;color:#ffffff;padding:4px 10px;border-radius:6px;margin-right:8px;">${NKB.escapeHtml(po.status || 'ACTIVE')}</span>
-                    <span style="display:inline-block;background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;padding:4px 10px;border-radius:6px;">${NKB.escapeHtml(po.category || 'Perfume & Fragrance')}</span>
-                </div>
-                <div style="font-size:12px;font-weight:700;color:#475569;font-family:monospace;">${NKB.escapeHtml(docCode)}</div>
+            <div style="text-align:center;margin-bottom:16px;">
+                <div style="font-size:23px;font-weight:800;color:#0f172a;letter-spacing:0.3px;text-transform:uppercase;">${NKB.escapeHtml(headerTitle)}</div>
+                <div style="font-size:13px;font-weight:600;color:#1e293b;margin-top:3px;">Blk 4, Lot 5, Twig St., Sampaguita Village, Mambog II, Bacoor City, Cavite</div>
+                <div style="font-size:13px;font-weight:600;color:#1e293b;margin-top:1px;">TIN: 686-950-421-00000 &middot; Contact: (046) 885-0923</div>
             </div>
 
-            <div style="text-align:center;margin-bottom:18px;">
-                <div style="font-size:24px;font-weight:900;color:#0f172a;letter-spacing:0.5px;text-transform:uppercase;">${isVyuceutical ? 'VYUCEUTICAL OPC' : 'NKB MANUFACTURING CORPORATION'}</div>
-                <div style="font-size:13px;font-weight:700;color:#334155;margin-top:3px;">${isVyuceutical ? 'B4 L5 Twig St., Sampaguita Village, Mambog II, Bacoor City, 4102 Cavite, Philippines' : 'Blk 4, Lot 5, Twig St., Sampaguita Village, Mambog II, Bacoor City, Cavite'}</div>
-                <div style="font-size:13px;font-weight:700;color:#334155;font-family:monospace;">TIN: ${isVyuceutical ? '800-189-847-00000' : '686-950-421-00000'}</div>
+            <div style="text-align:center;margin-bottom:14px;">
+                <span style="font-size:18px;font-weight:800;color:#0f172a;letter-spacing:0.8px;text-transform:uppercase;border-bottom:2px solid #0f172a;padding-bottom:2px;">SALES ORDER</span>
             </div>
 
-            <div style="text-align:center;margin-bottom:18px;">
-                <span style="font-size:18px;font-weight:900;color:#0f172a;letter-spacing:1.5px;text-transform:uppercase;border-bottom:2px solid #0f172a;padding-bottom:3px;">SALES ORDER</span>
-            </div>
-
-            <div style="display:flex;justify-content:space-between;gap:24px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:20px;font-size:14px;">
                 <div>
-                    <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Customer Details</div>
-                    <div style="font-size:16px;font-weight:900;color:#0f172a;">${NKB.escapeHtml(isVyuceutical && vyuContact ? vyuContact : clientName)}</div>
-                    ${isVyuceutical && vyuContact ? `<div style="font-size:13px;font-weight:700;color:#6b21a8;margin-top:2px;">VYUCEUTICAL OPC</div>` : ''}
-                    <div style="font-size:13px;color:#334155;margin-top:4px;">${NKB.escapeHtml(clientAddress)}</div>
-                    <div style="font-size:12px;font-weight:700;color:#334155;font-family:monospace;margin-top:2px;">TIN: ${NKB.escapeHtml(clientTin)}</div>
+                    <div style="font-weight:700;color:#0f172a;">Customer: <span style="font-weight:600;">${NKB.escapeHtml(displayCustomer)}</span></div>
+                    <div style="font-weight:700;color:#0f172a;margin-top:2px;">Address: <span style="font-weight:600;">${NKB.escapeHtml(clientAddress)}</span></div>
                 </div>
                 <div style="text-align:right;">
-                    <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Order Reference</div>
-                    <div style="font-size:18px;font-weight:900;color:#0f172a;font-family:monospace;">${NKB.escapeHtml(docCode)}</div>
-                    ${po.customer_po_number ? `<div style="font-size:13px;font-weight:800;color:#4338ca;font-family:monospace;margin-top:2px;">Client PO #: ${NKB.escapeHtml(po.customer_po_number)}</div>` : ''}
-                    <div style="font-size:13px;color:#334155;margin-top:4px;">Date: <b>${NKB.escapeHtml(orderDate)}</b></div>
-                    <div style="font-size:13px;color:#334155;">Terms: <b>${NKB.escapeHtml(terms)}</b></div>
-                    <div style="font-size:13px;color:#334155;">Delivery Date: <b>${NKB.escapeHtml(deliveryDate)}</b></div>
+                    <div style="font-size:16px;font-weight:800;color:#0f172a;">${NKB.escapeHtml(docCode)}</div>
+                    <div style="font-weight:700;color:#0f172a;margin-top:2px;">Date: <span style="font-weight:600;">${NKB.escapeHtml(formattedDate)}</span></div>
+                    <div style="font-weight:700;color:#0f172a;margin-top:2px;">Delivery Date: <span style="font-weight:600;">${NKB.escapeHtml(formattedDelDate)}</span></div>
                 </div>
             </div>
 
-            <table style="width:100%;border-collapse:collapse;border:1px solid #cbd5e1;margin-bottom:18px;">
+            <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
                 <thead>
-                    <tr style="background:#f1f5f9;border-bottom:2px solid #94a3b8;">
-                        <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">Description</th>
-                        <th style="padding:10px 10px;text-align:center;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">Net Content</th>
-                        <th style="padding:10px 10px;text-align:right;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">Qty</th>
-                        <th style="padding:10px 10px;text-align:left;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">UOM</th>
-                        ${canViewPrices ? `
-                            <th style="padding:10px 10px;text-align:right;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">Price</th>
-                            <th style="padding:10px 12px;text-align:right;font-size:12px;font-weight:900;color:#1e293b;text-transform:uppercase;">Subtotal</th>
-                        ` : ''}
+                    <tr style="border-bottom:1.5px solid #0f172a;">
+                        <th style="padding:8px 8px 8px 0;text-align:left;font-size:14px;font-weight:700;color:#0f172a;text-transform:uppercase;">DESCRIPTION</th>
+                        <th style="padding:8px;text-align:center;font-size:14px;font-weight:700;color:#0f172a;text-transform:uppercase;line-height:1.2;">NET<br>CONTENT</th>
+                        <th style="padding:8px 6px;text-align:right;font-size:14px;font-weight:700;color:#0f172a;text-transform:uppercase;">QUANTITY</th>
+                        <th style="padding:8px 0 8px 6px;text-align:left;font-size:14px;font-weight:700;color:#0f172a;text-transform:uppercase;">UOM</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${itemRowsHtml || `<tr><td colspan="${canViewPrices ? 6 : 4}" style="padding:18px;text-align:center;color:#64748b;font-size:13px;">No line items recorded</td></tr>`}
+                    ${itemRowsHtml || `<tr><td colspan="4" style="padding:16px 0;text-align:center;color:#64748b;font-size:14px;">No items recorded</td></tr>`}
                 </tbody>
             </table>
 
-            ${canViewPrices ? `
-                <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
-                    <div style="width:320px;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;background:#f8fafc;font-size:13px;">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Subtotal</span><b style="font-family:monospace;">₱${subtotalVal.toFixed(2)}</b></div>
-                        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>VAT</span><b style="font-family:monospace;">₱${taxVal.toFixed(2)}</b></div>
-                        <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Discount</span><b style="font-family:monospace;">₱${discountVal.toFixed(2)}</b></div>
-                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Payment Made</span><b style="font-family:monospace;">₱${paymentMadeVal.toFixed(2)}</b></div>
-                        <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid #0f172a;font-size:16px;font-weight:900;"><span>TOTAL BALANCE</span><span style="font-family:monospace;">₱${totalBalanceVal.toFixed(2)}</span></div>
-                    </div>
-                </div>
-            ` : ''}
+            <div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:18px;">
+                Remarks:${po.notes ? ` <span style="font-weight:500;">${NKB.escapeHtml(po.notes)}</span>` : ''}
+            </div>
 
-            ${po.notes ? `
-                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 16px;margin-bottom:16px;">
-                    <div style="font-size:11px;font-weight:900;color:#475569;text-transform:uppercase;margin-bottom:4px;">Order Notes / Instructions</div>
-                    <div style="font-size:13px;font-weight:700;color:#0f172a;white-space:pre-wrap;">${NKB.escapeHtml(po.notes)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px 48px;font-size:14px;font-weight:700;color:#0f172a;">
+                <div>
+                    <div>Prepared by:</div>
+                    <div style="border-bottom:1.5px solid #0f172a;height:28px;"></div>
                 </div>
-            ` : ''}
-
-            <div style="padding-top:12px;border-top:1px solid #cbd5e1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;">
-                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f172a;padding:10px;border-radius:4px;">
-                    <div style="font-weight:900;color:#0f172a;">BDO UNIBANK, INC.</div>
-                    <div style="color:#334155;">VYUCEUTICAL OPC</div>
-                    <div style="font-family:monospace;font-weight:900;color:#0369a1;margin-top:2px;">0054-9801-4439</div>
+                <div>
+                    <div>Processed by:</div>
+                    <div style="border-bottom:1.5px solid #0f172a;height:28px;"></div>
                 </div>
-                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f172a;padding:10px;border-radius:4px;">
-                    <div style="font-weight:900;color:#0f172a;">BANK OF THE PHILIPPINE ISLANDS</div>
-                    <div style="color:#334155;">VYUCEUTICAL OPC</div>
-                    <div style="font-family:monospace;font-weight:900;color:#0369a1;margin-top:2px;">0921-0082-62</div>
+                <div>
+                    <div>Checked by:</div>
+                    <div style="border-bottom:1.5px solid #0f172a;height:28px;"></div>
                 </div>
-                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f172a;padding:10px;border-radius:4px;">
-                    <div style="font-weight:900;color:#0f172a;">SECURITY BANK CORPORATION</div>
-                    <div style="color:#334155;">VYUCEUTICAL OPC</div>
-                    <div style="font-family:monospace;font-weight:900;color:#0369a1;margin-top:2px;">0000-0538-9921-1</div>
+                <div>
+                    <div>Released by:</div>
+                    <div style="border-bottom:1.5px solid #0f172a;height:28px;"></div>
                 </div>
             </div>
         `;
@@ -20652,12 +20606,12 @@ async function sendPOMonitorReceiptToTelegram(cardIdx, poId, btnEl) {
             useCORS: true,
             logging: false
         });
-        const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
 
         if (btnEl) btnEl.innerHTML = '<span>✈️</span><span>Sending...</span>';
 
         const safeCode = String(docCode).replace(/[^a-zA-Z0-9._-]/g, '_');
-        const caption = `📄 <b>PO Monitor Receipt: ${docCode}</b>` + (clientName ? `\n🏢 ${clientName}` : '');
+        const caption = `📄 <b>${docCode}</b> — ${displayCustomer}`;
 
         const res = await NKB.api('/api/notifications/send-telegram-photo', {
             method: 'POST',
