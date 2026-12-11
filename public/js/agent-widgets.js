@@ -435,11 +435,16 @@
                     <div class="font-black text-xs">${isOk ? `✅ Connected: ${botName} (@${botUser})` : '⚠️ Bot Not Connected'}</div>
                     <div class="text-[10px] opacity-80">Token: ${(settingsRes && settingsRes.botTokenMasked) || 'Not set'}</div>
                 </div>
-                <a href="https://t.me/${botUser}?start=connect" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-[11px] shrink-0">Open @${botUser}</a>
+                <a href="https://t.me/${botUser}?start=connect" target="_blank" style="background-color:#0284c7;color:#ffffff;" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-[11px] shrink-0">Open @${botUser}</a>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block font-bold text-slate-700">Telegram Bot Token</label>
+                <input type="text" id="tg-bot-token-input" value="" placeholder="${(settingsRes && settingsRes.botTokenMasked) ? `Configured (${settingsRes.botTokenMasked}) — paste new token to replace` : 'Paste BotFather token (e.g. 123456:ABC...)'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs bg-slate-50 focus:bg-white">
             </div>
 
             <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div class="font-bold text-slate-800">Step 1: Message <a href="https://t.me/${botUser}?start=connect" target="_blank" class="text-sky-600 underline">@${botUser}</a> (or add it to your team group) and send <code>/start</code>.</div>
+                <div class="font-bold text-slate-800">Step 1: Message <a href="https://t.me/${botUser}?start=connect" target="_blank" class="text-blue-600 underline">@${botUser}</a> (or add it to your team group) and send <code>/start</code>.</div>
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] text-slate-600">Step 2: Click Detect to grab your Chat ID automatically:</span>
                     <button type="button" id="btn-tg-detect-chats" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-[11px] cursor-pointer shrink-0">🔍 Detect Chat IDs</button>
@@ -471,10 +476,10 @@
                     listEl.innerHTML = upd.chats.map(c => `
                         <div class="flex items-center justify-between p-2 bg-white rounded-xl border border-slate-200 text-[11px]">
                             <div>
-                                <div class="font-bold text-slate-900">${c.title} ${c.username ? `<span class="text-sky-600 font-mono">(@${c.username})</span>` : ''}</div>
+                                <div class="font-bold text-slate-900">${c.title} ${c.username ? `<span class="text-blue-600 font-mono">(@${c.username})</span>` : ''}</div>
                                 <div class="text-[10px] text-slate-500 font-mono">Chat ID: <b>${c.chatId}</b> · ${c.type}</div>
                             </div>
-                            <button type="button" data-chat-id="${c.chatId}" data-username="${c.username || ''}" class="btn-use-tg-chat px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg font-bold text-[10px] cursor-pointer">Use This</button>
+                            <button type="button" data-chat-id="${c.chatId}" data-username="${c.username || ''}" style="background-color:#0284c7;color:#ffffff;" class="btn-use-tg-chat px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-[10px] cursor-pointer">Use This</button>
                         </div>
                     `).join('');
                     listEl.querySelectorAll('.btn-use-tg-chat').forEach(b => {
@@ -492,12 +497,15 @@
         const saveBtn = document.getElementById('btn-tg-save-default');
         if (saveBtn) {
             saveBtn.onclick = async () => {
+                const tokenVal = (document.getElementById('tg-bot-token-input')?.value || '').trim();
                 const chatIdVal = (document.getElementById('tg-default-chat-input')?.value || '').trim();
                 saveBtn.disabled = true;
                 saveBtn.innerText = 'Saving...';
+                const payload = { default_chat_id: chatIdVal };
+                if (tokenVal) payload.bot_token = tokenVal;
                 await fetchApi('/api/notifications/telegram-settings', {
                     method: 'POST',
-                    body: JSON.stringify({ default_chat_id: chatIdVal })
+                    body: JSON.stringify(payload)
                 });
                 if (chatIdVal) {
                     const testSend = await fetchApi('/api/notifications/send-telegram', {
