@@ -1264,6 +1264,10 @@ function runMigrations(dbInstance, isMysql) {
             try { dbInstance.exec(`ALTER TABLE supply_requests ADD COLUMN received_at TEXT;`); } catch (_) {}
             try { dbInstance.exec(`ALTER TABLE users ADD COLUMN whatsapp_number TEXT;`); } catch (_) {}
             try { dbInstance.exec(`ALTER TABLE users ADD COLUMN phone TEXT;`); } catch (_) {}
+            try { dbInstance.exec(`ALTER TABLE users ADD COLUMN telegram_chat_id TEXT;`); } catch (_) {}
+            try { dbInstance.exec(`ALTER TABLE users ADD COLUMN telegram_username TEXT;`); } catch (_) {}
+            try { dbInstance.exec(`ALTER TABLE clients ADD COLUMN telegram_chat_id TEXT;`); } catch (_) {}
+            try { dbInstance.exec(`ALTER TABLE clients ADD COLUMN telegram_username TEXT;`); } catch (_) {}
         } catch (srErr) {
             console.warn('Supply requests table init note:', srErr.message);
         }
@@ -1443,6 +1447,7 @@ function runMigrations(dbInstance, isMysql) {
         }
 
         // Add self-healing columns to delivery_receipts
+        try { dbInstance.exec(`ALTER TABLE delivery_receipts ADD COLUMN telegram_notified_at ${textType};`); } catch (_) {}
         try { dbInstance.exec(`ALTER TABLE delivery_receipts ADD COLUMN whatsapp_notified_at ${textType};`); } catch (_) {}
         try { dbInstance.exec(`ALTER TABLE delivery_receipts ADD COLUMN sms_notified_at ${textType};`); } catch (_) {}
         try { dbInstance.exec(`ALTER TABLE delivery_receipts ADD COLUMN dispatch_message ${textType};`); } catch (_) {}

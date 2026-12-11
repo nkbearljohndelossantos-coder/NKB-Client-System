@@ -3662,19 +3662,19 @@ const ORDER_PROCESS_STEPS = [
     {
         step: 6,
         shortTitle: '6. Dispatch',
-        title: 'Step 6: Delivery Receipt (DR) & WhatsApp Milestone',
+        title: 'Step 6: Delivery Receipt (DR) & Telegram Milestone',
         storyBadge: 'Vroom Vroom! Delivery Truck on the Road 🚚',
-        sopBadge: 'DR Generation & Real-Time WhatsApp Milestone 📲',
+        sopBadge: 'DR Generation & Real-Time Telegram Milestone ✈️',
         icon: '🚚',
         story: {
             headline: 'Honk honk! Delivery van rolling down your street!',
-            body: `We wrap your boxes in neat bubble wrap and stack them safely inside the delivery van. Our friendly driver waves and heads out: <em>"Delivery on the way!"</em> BEEP! Your phone buzzes with a WhatsApp notification: <em>"Kuya Eddie is driving van NBC-2026 straight to your doorstep right now!"</em>`,
+            body: `We wrap your boxes in neat bubble wrap and stack them safely inside the delivery van. Our friendly driver waves and heads out: <em>"Delivery on the way!"</em> BEEP! Your phone buzzes with a Telegram notification from <strong>@NKBManufbot</strong>: <em>"Kuya Eddie is driving van NBC-2026 straight to your doorstep right now!"</em>`,
             analogyTakeaway: '👶 <strong>Kid Rule:</strong> Your phone rings right as the van pulls up so you are ready to receive!'
         },
         sop: {
-            headline: 'Warehouse issues Delivery Receipt (DR) with instant WhatsApp / SMS dispatch notice.',
-            body: `Warehouse prepares the Delivery Receipt (DR) assigning driver name and vehicle plate number. The system instantly generates automated WhatsApp and SMS dispatch milestones with direct links to the digital receiving portal. PO transitions to <code>PARTIALLY_DELIVERED</code> or <code>DELIVERING</code>.`,
-            sopTakeaway: '👔 <strong>SOP Rule:</strong> Pre-formatted WhatsApp link (<code>639...</code>) and SMS link dispatch milestone notifications to client.'
+            headline: 'Warehouse issues Delivery Receipt (DR) with instant Telegram Bot dispatch notice.',
+            body: `Warehouse prepares the Delivery Receipt (DR) assigning driver name and vehicle plate number. The system sends automated Telegram Bot (<code>@NKBManufbot</code>) dispatch milestones with direct links to the digital receiving portal. PO transitions to <code>PARTIALLY_DELIVERED</code> or <code>DELIVERING</code>.`,
+            sopTakeaway: '👔 <strong>SOP Rule:</strong> Direct Telegram Bot dispatch milestone notifications via Chat ID or <code>@username</code> to client.'
         }
     },
     {

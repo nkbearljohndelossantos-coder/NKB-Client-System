@@ -652,7 +652,7 @@ router.post('/google-verify', (req, res) => {
 router.get('/profile', authenticateToken, (req, res) => {
     try {
         const user = db.prepare(`
-            SELECT u.id, u.name, u.email, u.phone, u.whatsapp_number, u.role, u.client_id, u.is_active, u.created_at, u.updated_at,
+            SELECT u.id, u.name, u.email, u.phone, u.whatsapp_number, u.telegram_chat_id, u.telegram_username, u.role, u.client_id, u.is_active, u.created_at, u.updated_at,
                    c.company_name
             FROM users u
             LEFT JOIN clients c ON u.client_id = c.id
@@ -671,11 +671,11 @@ router.get('/profile', authenticateToken, (req, res) => {
 
 /**
  * PUT /api/auth/profile
- * Update current logged in staff member's own profile (name, phone, whatsapp_number, password)
+ * Update current logged in staff member's own profile (name, phone, telegram, password)
  */
 router.put('/profile', authenticateToken, (req, res) => {
     try {
-        const { name, phone, whatsapp_number, password } = req.body;
+        const { name, phone, whatsapp_number, telegram_chat_id, telegram_username, password } = req.body;
 
         const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
         if (!user) {
@@ -685,6 +685,8 @@ router.put('/profile', authenticateToken, (req, res) => {
         const updatedName = name && name.trim() ? name.trim() : user.name;
         const updatedPhone = phone !== undefined ? (phone ? phone.trim() : null) : user.phone;
         const updatedWhatsapp = whatsapp_number !== undefined ? (whatsapp_number ? whatsapp_number.trim() : null) : user.whatsapp_number;
+        const updatedTgChatId = telegram_chat_id !== undefined ? (telegram_chat_id ? String(telegram_chat_id).trim() : null) : (user.telegram_chat_id || null);
+        const updatedTgUsername = telegram_username !== undefined ? (telegram_username ? String(telegram_username).trim().replace(/^@/, '') : null) : (user.telegram_username || null);
 
         let updatedHash = user.password_hash;
         let updatedPlain = user.plain_password;
@@ -702,9 +704,9 @@ router.put('/profile', authenticateToken, (req, res) => {
 
         db.prepare(`
             UPDATE users
-            SET name = ?, phone = ?, whatsapp_number = ?, password_hash = ?, plain_password = ?, updated_at = datetime('now', 'localtime')
+            SET name = ?, phone = ?, whatsapp_number = ?, telegram_chat_id = ?, telegram_username = ?, password_hash = ?, plain_password = ?, updated_at = datetime('now', 'localtime')
             WHERE id = ?
-        `).run(updatedName, updatedPhone, updatedWhatsapp, updatedHash, updatedPlain, user.id);
+        `).run(updatedName, updatedPhone, updatedWhatsapp, updatedTgChatId, updatedTgUsername, updatedHash, updatedPlain, user.id);
 
         logAudit({
             userId: user.id,
@@ -713,12 +715,12 @@ router.put('/profile', authenticateToken, (req, res) => {
             action: 'UPDATE_OWN_PROFILE',
             entityType: 'USER',
             entityId: user.id,
-            details: { phone: updatedPhone, whatsapp: updatedWhatsapp },
+            details: { phone: updatedPhone, telegramUsername: updatedTgUsername, telegramChatId: updatedTgChatId },
             ipAddress: req.ip
         });
 
         const updated = db.prepare(`
-            SELECT u.id, u.name, u.email, u.phone, u.whatsapp_number, u.role, u.client_id, u.is_active, u.created_at, u.updated_at,
+            SELECT u.id, u.name, u.email, u.phone, u.whatsapp_number, u.telegram_chat_id, u.telegram_username, u.role, u.client_id, u.is_active, u.created_at, u.updated_at,
                    c.company_name
             FROM users u
             LEFT JOIN clients c ON u.client_id = c.id

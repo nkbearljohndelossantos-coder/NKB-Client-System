@@ -2738,7 +2738,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         db.prepare('DELETE FROM cheque_payables WHERE id = ?').run(payableId);
     });
 
-    test('36. Automated WhatsApp / SMS Milestone Notice on DR Dispatch & Click-to-Chat Scheme', async () => {
+    test('36. Automated Telegram Bot Milestone Notice on DR Dispatch', async () => {
         // 1. Create a PO
         const poRes = await request(app)
             .post('/api/orders')
@@ -2777,7 +2777,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
             .send({ actual_yield: 500, qc_notes: 'All 500 units passed QC release testing' });
         assert.strictEqual(yieldRes.status, 200);
 
-        // 5. Create Delivery Receipt (DR) -> Automated dispatch alert triggered!
+        // 5. Create Delivery Receipt (DR) -> Automated Telegram dispatch alert triggered!
         const drRes = await request(app)
             .post('/api/deliveries')
             .set('Authorization', `Bearer ${adminToken}`)
@@ -2796,9 +2796,8 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         // Verify dispatchAlert returned in creation response
         const dispatchAlert = drRes.body.dispatchAlert;
         assert.ok(dispatchAlert);
-        assert.strictEqual(dispatchAlert.recipientPhone, '639171234567');
-        assert.ok(dispatchAlert.whatsappUrl.includes('https://api.whatsapp.com/send?phone=639171234567'));
-        assert.ok(dispatchAlert.smsUrl.includes('sms:639171234567'));
+        assert.strictEqual(dispatchAlert.channel, 'TELEGRAM');
+        assert.ok(dispatchAlert.telegramUrl && dispatchAlert.telegramUrl.includes('t.me/'));
         assert.ok(dispatchAlert.message.includes('NKB MANUFACTURING'));
         assert.ok(dispatchAlert.message.includes(dr.dr_number));
         assert.ok(dispatchAlert.message.includes('Kuya Eddie Ramos'));
@@ -2814,22 +2813,20 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.strictEqual(alertData.drId, dr.id);
         assert.strictEqual(alertData.drNumber, dr.dr_number);
         assert.strictEqual(alertData.poNumber, po.po_number);
-        assert.strictEqual(alertData.recipientPhone, '639171234567');
-        assert.ok(alertData.whatsappUrl.startsWith('https://api.whatsapp.com/send?phone=639171234567'));
-        assert.ok(alertData.smsUrl.startsWith('sms:639171234567'));
+        assert.ok(alertData.telegramUrl && alertData.telegramUrl.includes('t.me/'));
         assert.ok(Array.isArray(alertData.history));
         assert.ok(alertData.history.length >= 1);
-        assert.strictEqual(alertData.history[0].channel, 'ALL');
+        assert.strictEqual(alertData.history[0].channel, 'TELEGRAM');
 
         // 7. Test POST /api/deliveries/:id/send-dispatch-alert (Manual Resend / Trigger)
         const sendRes = await request(app)
             .post(`/api/deliveries/${dr.id}/send-dispatch-alert`)
             .set('Authorization', `Bearer ${adminToken}`)
-            .send({ channel: 'WHATSAPP' });
+            .send({ channel: 'TELEGRAM' });
         assert.strictEqual(sendRes.status, 200);
         assert.strictEqual(sendRes.body.success, true);
         assert.strictEqual(sendRes.body.data.drId, dr.id);
-        assert.strictEqual(sendRes.body.data.channel, 'WHATSAPP');
+        assert.strictEqual(sendRes.body.data.channel, 'TELEGRAM');
 
         // 8. Test GET /api/deliveries/:id/dispatch-notifications (History)
         const notifRes = await request(app)
@@ -3940,11 +3937,11 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
         assert.ok(qcApproveRes.body.data.qc_notes.includes('Certificate of Analysis verified'));
     });
 
-    test('87. Action Required Notifications WhatsApp & SMS Integration', async () => {
+    test('87. Action Required Notifications Telegram Bot Integration', async () => {
         const admToken = getAuthToken('SUPER_ADMIN');
         const purchToken = getAuthToken('PURCHASING');
 
-        // Part 1: Check GET /api/notifications/pending returns WhatsApp & SMS attributes
+        // Part 1: Check GET /api/notifications/pending returns Telegram attributes
         const res = await request(app)
             .get('/api/notifications/pending')
             .set('Authorization', `Bearer ${admToken}`);
@@ -3954,33 +3951,26 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
 
         if (res.body.items.length > 0) {
             const first = res.body.items[0];
-            assert.ok(first.whatsapp_url, 'Must include whatsapp_url');
-            assert.ok(first.sms_url, 'Must include sms_url');
-            assert.ok(first.whatsapp_message, 'Must include whatsapp_message');
-            assert.ok(first.sms_message, 'Must include sms_message');
-            assert.ok(first.whatsapp_url.includes('whatsapp') || first.whatsapp_url.includes('wa.me'));
-            assert.ok(first.sms_url.startsWith('sms:'));
-            assert.ok(first.whatsapp_message.includes('ACTION REQUIRED'));
+            assert.ok(first.telegram_url, 'Must include telegram_url');
+            assert.ok(first.telegram_message, 'Must include telegram_message');
+            assert.ok(first.telegram_url.includes('t.me/'));
+            assert.ok(first.telegram_message.includes('ACTION REQUIRED'));
         }
 
-        // Part 2: Purchasing user notifications have WhatsApp & SMS for all items
+        // Part 2: Purchasing user notifications have Telegram attributes & Admin copy
         const purchNotifRes = await request(app)
             .get('/api/notifications/pending')
             .set('Authorization', `Bearer ${purchToken}`);
         assert.strictEqual(purchNotifRes.status, 200);
         purchNotifRes.body.items.forEach(it => {
-            assert.ok(it.whatsapp_url, `Item ${it.id} must have whatsapp_url`);
-            assert.ok(it.sms_url, `Item ${it.id} must have sms_url`);
-            assert.ok(it.whatsapp_message, `Item ${it.id} must have whatsapp_message`);
-            assert.ok(it.sms_message, `Item ${it.id} must have sms_message`);
+            assert.ok(it.telegram_url, `Item ${it.id} must have telegram_url`);
+            assert.ok(it.telegram_message, `Item ${it.id} must have telegram_message`);
             // Every notification must also be copied to Admin
-            assert.ok(it.admin_whatsapp_url, `Item ${it.id} must have admin_whatsapp_url`);
-            assert.ok(it.admin_sms_url && it.admin_sms_url.startsWith('sms:'), `Item ${it.id} must have admin_sms_url`);
-            assert.ok(it.admin_whatsapp_message.includes('ADMIN COPY'));
-            assert.ok(it.admin_sms_message.startsWith('[ADMIN COPY]'));
+            assert.ok(it.admin_telegram_url, `Item ${it.id} must have admin_telegram_url`);
+            assert.ok(it.admin_telegram_message.includes('ADMIN COPY'));
         });
         res.body.items.forEach(it => {
-            assert.ok(it.admin_whatsapp_url, `Admin view item ${it.id} must have admin_whatsapp_url`);
+            assert.ok(it.admin_telegram_url, `Admin view item ${it.id} must have admin_telegram_url`);
         });
         assert.ok('admin_contact' in purchNotifRes.body, 'Response must expose admin_contact');
 
@@ -3990,7 +3980,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
             .set('Authorization', `Bearer ${admToken}`)
             .send({
                 notification_id: 'test-action-1',
-                channel: 'WHATSAPP',
+                channel: 'TELEGRAM',
                 recipient_phone: '+639170000005',
                 title: 'Urgent Requisition Sourcing'
             });
@@ -4003,8 +3993,7 @@ describe('NKB Manufacturing & Invoicing Workflow Tests', () => {
             .set('Authorization', `Bearer ${admToken}`);
         assert.strictEqual(summaryRes.status, 200);
         assert.strictEqual(summaryRes.body.success, true);
-        assert.ok(summaryRes.body.whatsappUrl);
-        assert.ok(summaryRes.body.smsUrl);
+        assert.ok(summaryRes.body.telegramUrl);
         assert.ok(summaryRes.body.summaryText);
         assert.ok(summaryRes.body.summaryText.includes('NKB ACTION REQUIRED SUMMARY'));
     });

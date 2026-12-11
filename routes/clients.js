@@ -81,6 +81,8 @@ router.post('/', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER_A
         contact_person, 
         email, 
         phone, 
+        telegram_chat_id,
+        telegram_username,
         address, 
         tin, 
         default_billing_policy, 
@@ -98,19 +100,23 @@ router.post('/', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER_A
     const clientId = uuidv4();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPhone = (phone && typeof phone === 'string') ? phone.trim() : '';
+    const cleanTgChatId = telegram_chat_id ? String(telegram_chat_id).trim() : null;
+    const cleanTgUsername = telegram_username ? String(telegram_username).trim().replace(/^@/, '') : null;
     const cleanAddress = (address && typeof address === 'string' && address.trim()) ? address.trim() : 'Phils.';
     const isVyuceutical = (is_vyuceutical_ops === 1 || is_vyuceutical_ops === true || is_vyuceutical_ops === '1' || company_name.toLowerCase().includes('vyuceutical')) ? 1 : 0;
 
     try {
         db.prepare(`
-            INSERT INTO clients (id, company_name, contact_person, email, phone, address, tin, default_billing_policy, default_tolerance_percent, credit_limit, is_vyuceutical_ops)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO clients (id, company_name, contact_person, email, phone, telegram_chat_id, telegram_username, address, tin, default_billing_policy, default_tolerance_percent, credit_limit, is_vyuceutical_ops)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
             clientId,
             company_name.trim(),
             contact_person.trim(),
             cleanEmail,
             cleanPhone,
+            cleanTgChatId,
+            cleanTgUsername,
             cleanAddress,
             tin ? tin.trim() : null,
             default_billing_policy || 'ACTUAL_DELIVERY',
@@ -263,7 +269,7 @@ router.post('/:id/credentials/reset', authenticateToken, requireRoles('ADMIN', '
  */
 router.put('/:id', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER_ADMIN'), (req, res) => {
     const { id } = req.params;
-    const { company_name, contact_person, email, phone, address, tin, default_billing_policy, default_tolerance_percent, credit_limit, is_active, is_vyuceutical_ops } = req.body;
+    const { company_name, contact_person, email, phone, telegram_chat_id, telegram_username, address, tin, default_billing_policy, default_tolerance_percent, credit_limit, is_active, is_vyuceutical_ops } = req.body;
 
     const existing = db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
     if (!existing) {
@@ -282,6 +288,9 @@ router.put('/:id', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER
         vyuceuticalVal = 1;
     }
 
+    const updatedTgChatId = telegram_chat_id !== undefined ? (telegram_chat_id ? String(telegram_chat_id).trim() : null) : existing.telegram_chat_id;
+    const updatedTgUsername = telegram_username !== undefined ? (telegram_username ? String(telegram_username).trim().replace(/^@/, '') : null) : existing.telegram_username;
+
     try {
         db.prepare(`
             UPDATE clients
@@ -289,6 +298,8 @@ router.put('/:id', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER
                 contact_person = COALESCE(?, contact_person),
                 email = COALESCE(?, email),
                 phone = COALESCE(?, phone),
+                telegram_chat_id = ?,
+                telegram_username = ?,
                 address = COALESCE(?, address),
                 tin = COALESCE(?, tin),
                 default_billing_policy = COALESCE(?, default_billing_policy),
@@ -303,6 +314,8 @@ router.put('/:id', authenticateToken, requireRoles('ADMIN', 'ACCOUNTING', 'SUPER
             contact_person ? contact_person.trim() : null,
             email ? email.trim().toLowerCase() : null,
             phone !== undefined ? (phone ? phone.trim() : '') : null,
+            updatedTgChatId,
+            updatedTgUsername,
             cleanAddress,
             tin !== undefined ? tin : null,
             default_billing_policy || null,

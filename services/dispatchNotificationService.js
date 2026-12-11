@@ -1,15 +1,15 @@
 /**
  * Dispatch Notification Service
- * Manages automated WhatsApp & SMS milestone notifications when deliveries are dispatched.
+ * Manages automated Telegram Bot milestone notifications when deliveries are dispatched.
  */
 
 const { v4: uuidv4 } = require('uuid');
 const db = require('../database/db');
 const { logAudit } = require('./auditService');
+const { sendTelegramMessage, getTelegramUrl } = require('./telegramService');
 
 /**
- * Clean and format Philippine phone number for international messaging
- * Examples: '0917-123-4567' -> '639171234567', '+63 917 123 4567' -> '639171234567'
+ * Clean phone number if needed for reference
  */
 function cleanPhoneNumber(phone) {
     if (!phone) return '';
@@ -24,7 +24,7 @@ function cleanPhoneNumber(phone) {
 }
 
 /**
- * Generate formatted WhatsApp / SMS dispatch notice
+ * Generate formatted Telegram dispatch notice
  */
 function generateDispatchAlertMessage({ client, po, dr, items = [], baseUrl = 'http://my.nkbmanufacturing.com' }) {
     const contactPerson = client?.contact_person || client?.company_name || 'Valued Client';
@@ -40,7 +40,7 @@ function generateDispatchAlertMessage({ client, po, dr, items = [], baseUrl = 'h
         itemsList = items.map(it => {
             const name = it.product_name || it.item_name || it.name || 'Cosmetic Item';
             const qty = Number(it.delivered_quantity || it.quantity || 0).toLocaleString();
-            return `• ${qty} pcs - ${name}`;
+            return `• <b>${qty} pcs</b> - ${name}`;
         }).join('\n');
     } else {
         itemsList = '• Finished cosmetics & personal care batch';
@@ -49,21 +49,21 @@ function generateDispatchAlertMessage({ client, po, dr, items = [], baseUrl = 'h
     const portalUrl = `${baseUrl}/client.html?tab=dr-acceptance`;
 
     const message = 
-`🚚 *NKB MANUFACTURING DISPATCH NOTICE*
+`🚚 <b>NKB MANUFACTURING DISPATCH NOTICE</b>
 
-Hello *${contactPerson}*!
-Great news: Your manufacturing order for *${companyName}* is now *OUT FOR DELIVERY*!
+Hello <b>${contactPerson}</b>!
+Great news: Your manufacturing order for <b>${companyName}</b> is now <b>OUT FOR DELIVERY</b>!
 
-📋 *Delivery Receipt:* ${drNumber}
-📝 *Purchase Order:* ${poNumber}
-📅 *Delivery Date:* ${deliveryDate}
-🚛 *Vehicle Plate:* ${vehiclePlate}
-👤 *Driver:* ${driverName}
+📋 <b>Delivery Receipt:</b> ${drNumber}
+📝 <b>Purchase Order:</b> ${poNumber}
+📅 <b>Delivery Date:</b> ${deliveryDate}
+🚛 <b>Vehicle Plate:</b> ${vehiclePlate}
+👤 <b>Driver:</b> ${driverName}
 
-📦 *Items Dispatched:*
+📦 <b>Items Dispatched:</b>
 ${itemsList}
 
-👉 *Track & Sign Digital Acceptance:*
+👉 <b>Track & Sign Digital Acceptance:</b>
 ${portalUrl}
 
 Thank you for partnering with NKB Manufacturing Corporation!`;
@@ -72,29 +72,12 @@ Thank you for partnering with NKB Manufacturing Corporation!`;
 }
 
 /**
- * Construct WhatsApp click-to-chat web / mobile URL
+ * Send / Record Automated Dispatch Notification Milestone via Telegram Bot
  */
-function getWhatsAppUrl(phone, text) {
-    const cleaned = cleanPhoneNumber(phone);
-    const encoded = encodeURIComponent(text);
-    return `https://api.whatsapp.com/send?phone=${encodeURIComponent(cleaned)}&text=${encoded}`;
-}
-
-/**
- * Construct native SMS link for mobile devices
- */
-function getSmsUrl(phone, text) {
-    const cleaned = cleanPhoneNumber(phone);
-    const encoded = encodeURIComponent(text);
-    return `sms:${encodeURIComponent(cleaned)}?body=${encoded}`;
-}
-
-/**
- * Send / Record Automated Dispatch Notification Milestone
- */
-function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null, channel = 'ALL' }) {
+async function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null, channel = 'TELEGRAM' }) {
     const dr = db.prepare(`
-        SELECT dr.*, po.po_number, c.id as client_id, c.company_name, c.contact_person, c.phone as client_phone
+        SELECT dr.*, po.po_number, c.id as client_id, c.company_name, c.contact_person, c.phone as client_phone,
+               c.telegram_chat_id as client_telegram_chat_id, c.telegram_username as client_telegram_username
         FROM delivery_receipts dr
         JOIN purchase_orders po ON dr.po_id = po.id
         JOIN clients c ON dr.client_id = c.id
@@ -116,7 +99,9 @@ function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null
     const client = {
         company_name: dr.company_name,
         contact_person: dr.contact_person,
-        phone: dr.client_phone
+        phone: dr.client_phone,
+        telegram_chat_id: dr.client_telegram_chat_id,
+        telegram_username: dr.client_telegram_username
     };
 
     const message = generateDispatchAlertMessage({
@@ -126,28 +111,49 @@ function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null
         items
     });
 
-    const cleanedPhone = cleanPhoneNumber(dr.client_phone);
-    const whatsappUrl = getWhatsAppUrl(cleanedPhone, message);
-    const smsUrl = getSmsUrl(cleanedPhone, message);
+    const targetChat = dr.client_telegram_chat_id || dr.client_telegram_username || '';
+    const telegramUrl = getTelegramUrl(targetChat, message);
 
-    const now = new Date().toISOString();
+    // Send directly via Telegram Bot API (uses client's chat_id or falls back to system default chat_id)
+    let telegramResult = { success: false, error: 'Not attempted' };
+    if (channel !== 'MILESTONE_ONLY') {
+        try {
+            telegramResult = await sendTelegramMessage({
+                chatId: dr.client_telegram_chat_id || undefined,
+                text: message,
+                parseMode: 'HTML'
+            });
+        } catch (pushErr) {
+            console.warn('[TelegramBot] Push error:', pushErr.message);
+            telegramResult = { success: false, error: pushErr.message };
+        }
+    } else {
+        telegramResult = { success: true, milestoneOnly: true };
+    }
 
     // Insert record in dispatch_notifications
     const notifId = uuidv4();
+    const effectiveChannel = channel || 'TELEGRAM';
+    const recipientLabel = dr.client_telegram_username
+        ? `@${dr.client_telegram_username}`
+        : (dr.client_telegram_chat_id || telegramResult.chatId || 'Telegram Bot');
+    const notifStatus = telegramResult.success ? 'SENT' : 'LOGGED';
+
     try {
         db.prepare(`
             INSERT INTO dispatch_notifications
             (id, dr_id, po_id, client_id, channel, recipient_phone, recipient_name, message, status, sent_by, sent_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'SENT', ?, datetime('now', 'localtime'))
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', 'localtime'))
         `).run(
             notifId,
             dr.id,
             dr.po_id,
             dr.client_id,
-            channel,
-            cleanedPhone || dr.client_phone || 'None',
+            effectiveChannel,
+            recipientLabel,
             dr.contact_person || dr.company_name,
             message,
+            notifStatus,
             sentBy
         );
     } catch (insertErr) {
@@ -158,29 +164,12 @@ function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null
     try {
         db.prepare(`
             UPDATE delivery_receipts
-            SET whatsapp_notified_at = datetime('now', 'localtime'),
-                sms_notified_at = datetime('now', 'localtime'),
+            SET telegram_notified_at = datetime('now', 'localtime'),
                 dispatch_message = ?
             WHERE id = ?
         `).run(message, dr.id);
     } catch (updErr) {
         console.warn('delivery_receipts update note:', updErr.message);
-    }
-
-    // Outbound Webhook Integration (if configured in environment)
-    if (process.env.SMS_WEBHOOK_URL) {
-        try {
-            fetch(process.env.SMS_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    recipient: cleanedPhone,
-                    drNumber: dr.dr_number,
-                    poNumber: dr.po_number,
-                    message
-                })
-            }).catch(e => console.warn('SMS Webhook call error:', e.message));
-        } catch (_) {}
     }
 
     return {
@@ -190,11 +179,12 @@ function sendAutomatedDispatchAlert({ drId, trigger = 'AUTOMATED', sentBy = null
         drNumber: dr.dr_number,
         poNumber: dr.po_number,
         recipientName: dr.contact_person || dr.company_name,
-        recipientPhone: cleanedPhone || dr.client_phone || '',
-        channel,
+        recipientTelegram: targetChat,
+        recipientChatId: dr.client_telegram_chat_id || telegramResult.chatId || null,
+        channel: effectiveChannel,
         message,
-        whatsappUrl,
-        smsUrl,
+        telegramUrl,
+        telegramResult,
         trigger
     };
 }
@@ -217,8 +207,7 @@ function getDispatchNotificationsForDR(drId) {
 module.exports = {
     cleanPhoneNumber,
     generateDispatchAlertMessage,
-    getWhatsAppUrl,
-    getSmsUrl,
+    getTelegramUrl,
     sendAutomatedDispatchAlert,
     getDispatchNotificationsForDR
 };

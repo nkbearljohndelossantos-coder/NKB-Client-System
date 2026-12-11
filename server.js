@@ -254,6 +254,19 @@ if (isTest) {
         console.log(`=======================================================`);
     });
 
+    // Background Telegram Bot SO Reminder scheduler (checks every 60s)
+    const reminderInterval = setInterval(() => {
+        try {
+            const ordersRouter = require('./routes/orders');
+            if (ordersRouter && typeof ordersRouter.evaluateOrderRemindersAndAutoPrioritize === 'function') {
+                ordersRouter.evaluateOrderRemindersAndAutoPrioritize();
+            }
+        } catch (err) {
+            console.warn('[ReminderScheduler] Notice:', err.message);
+        }
+    }, 60 * 1000);
+    if (reminderInterval.unref) reminderInterval.unref();
+
     process.on('uncaughtException', (err) => {
         console.error('Unhandled Exception:', err);
     });
@@ -261,9 +274,11 @@ if (isTest) {
         console.error('Unhandled Rejection at:', promise, 'reason:', reason);
     });
     process.on('SIGINT', () => {
+        clearInterval(reminderInterval);
         server.close(() => process.exit(0));
     });
     process.on('SIGTERM', () => {
+        clearInterval(reminderInterval);
         server.close(() => process.exit(0));
     });
 }

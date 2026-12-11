@@ -10,8 +10,7 @@ const { getManilaDate } = require('../helpers/timezone');
 const {
     sendAutomatedDispatchAlert,
     getDispatchNotificationsForDR,
-    getWhatsAppUrl,
-    getSmsUrl,
+    getTelegramUrl,
     generateDispatchAlertMessage,
     cleanPhoneNumber
 } = require('../services/dispatchNotificationService');
@@ -411,7 +410,7 @@ router.get('/:id', authenticateToken, enforceClientIsolation, (req, res) => {
  * POST /api/deliveries
  * Admin / Warehouse / Production creates a new Delivery Receipt
  */
-router.post('/', authenticateToken, requireRoles('ADMIN', 'WAREHOUSE', 'PRODUCTION'), (req, res) => {
+router.post('/', authenticateToken, requireRoles('ADMIN', 'WAREHOUSE', 'PRODUCTION'), async (req, res) => {
     const { po_id, jo_id, delivery_date, driver_name, vehicle_plate, notes, items } = req.body;
 
     if (!po_id || !items || !Array.isArray(items) || items.length === 0) {
@@ -530,10 +529,10 @@ router.post('/', authenticateToken, requireRoles('ADMIN', 'WAREHOUSE', 'PRODUCTI
     try {
         const result = createDrTx();
 
-        // Automated WhatsApp / SMS Dispatch Milestone Alert
+        // Automated Telegram Bot Dispatch Milestone Alert
         let dispatchAlert = null;
         try {
-            dispatchAlert = sendAutomatedDispatchAlert({
+            dispatchAlert = await sendAutomatedDispatchAlert({
                 drId: result.drId,
                 trigger: 'AUTOMATED',
                 sentBy: req.user.id
@@ -752,12 +751,13 @@ router.post('/:id/accept', authenticateToken, enforceClientIsolation, (req, res)
 
 /**
  * GET /api/deliveries/:id/dispatch-alert
- * Retrieve pre-formatted WhatsApp / SMS dispatch notice and click-to-chat links
+ * Retrieve pre-formatted Telegram dispatch notice and bot status
  */
 router.get('/:id/dispatch-alert', authenticateToken, enforceClientIsolation, (req, res) => {
     try {
         const dr = db.prepare(`
-            SELECT dr.*, po.po_number, c.company_name, c.contact_person, c.phone as client_phone
+            SELECT dr.*, po.po_number, c.company_name, c.contact_person, c.phone as client_phone,
+                   c.telegram_chat_id as client_telegram_chat_id, c.telegram_username as client_telegram_username
             FROM delivery_receipts dr
             JOIN purchase_orders po ON dr.po_id = po.id
             JOIN clients c ON dr.client_id = c.id
@@ -783,7 +783,9 @@ router.get('/:id/dispatch-alert', authenticateToken, enforceClientIsolation, (re
         const client = {
             company_name: dr.company_name,
             contact_person: dr.contact_person,
-            phone: dr.client_phone
+            phone: dr.client_phone,
+            telegram_chat_id: dr.client_telegram_chat_id,
+            telegram_username: dr.client_telegram_username
         };
 
         const message = dr.dispatch_message || generateDispatchAlertMessage({
@@ -793,9 +795,10 @@ router.get('/:id/dispatch-alert', authenticateToken, enforceClientIsolation, (re
             items
         });
 
-        const cleanedPhone = cleanPhoneNumber(dr.client_phone);
-        const whatsappUrl = getWhatsAppUrl(cleanedPhone, message);
-        const smsUrl = getSmsUrl(cleanedPhone, message);
+        const { getTelegramConfig } = require('../services/telegramService');
+        const tgConfig = getTelegramConfig();
+        const targetChat = dr.client_telegram_chat_id || dr.client_telegram_username || '';
+        const telegramUrl = getTelegramUrl(targetChat, message);
         const history = getDispatchNotificationsForDR(dr.id);
 
         return res.json({
@@ -804,13 +807,17 @@ router.get('/:id/dispatch-alert', authenticateToken, enforceClientIsolation, (re
                 drId: dr.id,
                 drNumber: dr.dr_number,
                 poNumber: dr.po_number,
+                clientId: dr.client_id,
                 recipientName: dr.contact_person || dr.company_name,
-                recipientPhone: cleanedPhone || dr.client_phone || '',
+                recipientTelegram: targetChat,
+                telegramChatId: dr.client_telegram_chat_id || null,
+                telegramUsername: dr.client_telegram_username || null,
                 message,
-                whatsappUrl,
-                smsUrl,
-                whatsappNotifiedAt: dr.whatsapp_notified_at,
-                smsNotifiedAt: dr.sms_notified_at,
+                telegramUrl,
+                telegramNotifiedAt: dr.telegram_notified_at,
+                botConfigured: !!tgConfig.botToken,
+                botUsername: tgConfig.botUsername || 'NKBManufbot',
+                defaultChatIdConfigured: !!tgConfig.defaultChatId,
                 history
             }
         });
@@ -821,17 +828,19 @@ router.get('/:id/dispatch-alert', authenticateToken, enforceClientIsolation, (re
 
 /**
  * POST /api/deliveries/:id/send-dispatch-alert
- * Manually trigger or re-send dispatch alert via WhatsApp / SMS
+ * Manually trigger or re-send dispatch alert directly via Telegram Bot
  */
-router.post('/:id/send-dispatch-alert', authenticateToken, requireRoles('ADMIN', 'WAREHOUSE', 'PRODUCTION', 'LOGISTICS'), (req, res) => {
+router.post('/:id/send-dispatch-alert', authenticateToken, requireRoles('ADMIN', 'WAREHOUSE', 'PRODUCTION', 'LOGISTICS'), async (req, res) => {
     try {
-        const { channel = 'ALL' } = req.body;
-        const result = sendAutomatedDispatchAlert({
+        const { channel = 'TELEGRAM' } = req.body || {};
+        const result = await sendAutomatedDispatchAlert({
             drId: req.params.id,
             trigger: 'MANUAL',
             sentBy: req.user.id,
             channel
         });
+
+        const telegramSent = !!(result.telegramResult && result.telegramResult.success);
 
         logAudit({
             userId: req.user.id,
@@ -840,12 +849,16 @@ router.post('/:id/send-dispatch-alert', authenticateToken, requireRoles('ADMIN',
             action: 'SEND_DISPATCH_ALERT',
             entityType: 'DELIVERY_RECEIPT',
             entityId: result.drNumber,
-            details: { drId: req.params.id, recipientPhone: result.recipientPhone, channel }
+            details: { drId: req.params.id, recipientTelegram: result.recipientTelegram, channel, telegramSent }
         });
 
         return res.json({
             success: true,
-            message: `Dispatch alert milestone recorded for ${result.recipientName}.`,
+            telegramSent,
+            telegramResult: result.telegramResult,
+            message: telegramSent
+                ? `Telegram Bot dispatch alert sent to ${result.recipientName}!`
+                : (result.telegramResult?.error || `Dispatch milestone recorded for ${result.recipientName}.`),
             data: result
         });
     } catch (err) {

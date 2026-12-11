@@ -7,6 +7,61 @@ const { canViewOrderPrices } = require('../middleware/rbac');
 const { getNextDocumentNumber, previewNextDocumentNumber } = require('../services/documentNumberService');
 const { logAudit } = require('../services/auditService');
 const { getManilaDate, getManilaDateTime, getManilaYear } = require('../helpers/timezone');
+const { sendTelegramMessage, getTelegramConfig } = require('../services/telegramService');
+
+function formatOrderReminderTelegramHtml(poInfo) {
+    const soNum = poInfo.so_number || String(poInfo.po_number || '').replace('PO-', 'SO-');
+    const company = poInfo.company_name ? `\n🏢 <b>Client:</b> ${poInfo.company_name}` : '';
+    const note = poInfo.reminder_note ? `\n📝 <b>Note:</b> ${poInfo.reminder_note}` : '';
+    const prio = poInfo.priority_status || 'RUSH';
+    return `⏰ <b>NKB PRODUCTION REMINDER</b>\n\n` +
+        `📋 <b>Order:</b> ${soNum} (${poInfo.po_number})${company}\n` +
+        `🔥 <b>Priority:</b> ${prio}${poInfo.is_active_today ? ' · ACTIVE TODAY' : ''}\n` +
+        `🕒 <b>Scheduled:</b> ${poInfo.reminder_at || 'Now'}${note}\n\n` +
+        `👉 <b>Open Board:</b> http://my.nkbmanufacturing.com/admin.html?tab=production`;
+}
+
+async function pushOrderReminderViaTelegram(database, poInfo, explicitChatId = null) {
+    const text = formatOrderReminderTelegramHtml(poInfo);
+    if (explicitChatId) {
+        return sendTelegramMessage({ chatId: explicitChatId, text, parseMode: 'HTML' });
+    }
+
+    const chatIds = new Set();
+    try {
+        const recipients = database.prepare(`
+            SELECT telegram_chat_id FROM users
+            WHERE is_active = 1
+              AND role IN ('PRODUCTION', 'ADMIN', 'SUPER_ADMIN', 'IT_ADMIN')
+              AND telegram_chat_id IS NOT NULL
+              AND TRIM(telegram_chat_id) != ''
+        `).all();
+        for (const r of recipients) {
+            chatIds.add(String(r.telegram_chat_id).trim());
+        }
+    } catch (_) {}
+
+    const cfg = getTelegramConfig();
+    if (cfg.defaultChatId) {
+        chatIds.add(String(cfg.defaultChatId).trim());
+    }
+
+    if (chatIds.size === 0) {
+        // Calls sendTelegramMessage once so standardized needsChatId diagnostic is returned
+        return sendTelegramMessage({ chatId: undefined, text, parseMode: 'HTML' });
+    }
+
+    const results = [];
+    for (const cid of chatIds) {
+        try {
+            results.push(await sendTelegramMessage({ chatId: cid, text, parseMode: 'HTML' }));
+        } catch (err) {
+            results.push({ success: false, chatId: cid, error: err.message });
+        }
+    }
+    const okResult = results.find(r => r.success);
+    return okResult || results[0];
+}
 
 const KNOWN_PO_BRANDS = [
     'HER CHOICE PH', 'HER CHOICE', 'BELLA SKIN', 'K BELLA SKIN', 'SKEENCARE',
@@ -34,7 +89,7 @@ function normalizeReminderDateTime(str) {
  * Evaluates all open Sales Orders with a scheduled reminder_at.
  * When the reminder time is reached (or due today), automatically escalates
  * priority_status (e.g., to RUSH or PRIORITIZED), marks is_active_today = 1 if configured,
- * and moves the order up in the queue.
+ * moves the order up in the queue, and sends a Telegram Bot reminder.
  */
 function evaluateOrderRemindersAndAutoPrioritize(database = db) {
     const now = getManilaDateTime();
@@ -43,13 +98,15 @@ function evaluateOrderRemindersAndAutoPrioritize(database = db) {
 
     try {
         const dueReminders = database.prepare(`
-            SELECT id, po_number, so_number, priority_status, priority_order, is_active_today,
-                   reminder_at, auto_priority_target, auto_active_today, reminder_note, reminder_triggered
-            FROM purchase_orders
-            WHERE status NOT IN ('COMPLETED', 'CANCELLED', 'VOIDED')
-              AND reminder_at IS NOT NULL
-              AND reminder_at != ''
-              AND COALESCE(reminder_triggered, 0) = 0
+            SELECT po.id, po.po_number, po.so_number, po.priority_status, po.priority_order, po.is_active_today,
+                   po.reminder_at, po.auto_priority_target, po.auto_active_today, po.reminder_note, po.reminder_triggered,
+                   c.company_name
+            FROM purchase_orders po
+            LEFT JOIN clients c ON po.client_id = c.id
+            WHERE po.status NOT IN ('COMPLETED', 'CANCELLED', 'VOIDED')
+              AND po.reminder_at IS NOT NULL
+              AND po.reminder_at != ''
+              AND COALESCE(po.reminder_triggered, 0) = 0
         `).all();
 
         for (const po of dueReminders) {
@@ -80,15 +137,24 @@ function evaluateOrderRemindersAndAutoPrioritize(database = db) {
                     WHERE id = ?
                 `).run(newPrio, newOrder, newActiveToday, now, po.id);
 
-                escalated.push({
+                const info = {
                     id: po.id,
                     po_number: po.po_number,
                     so_number: po.so_number || po.po_number.replace('PO-', 'SO-'),
+                    company_name: po.company_name,
                     priority_status: newPrio,
                     is_active_today: newActiveToday,
                     reminder_at: normRem,
                     reminder_note: po.reminder_note
-                });
+                };
+                escalated.push(info);
+
+                // Push directly via Telegram Bot asynchronously (do not block sync query)
+                if (process.env.NODE_ENV !== 'test') {
+                    pushOrderReminderViaTelegram(database, info).catch(err =>
+                        console.warn('[TelegramBot] SO reminder push note:', err.message)
+                    );
+                }
             }
         }
     } catch (err) {
@@ -304,6 +370,61 @@ router.get('/supervisor-reminders', authenticateToken, (req, res) => {
             advisoryMessage
         }
     });
+});
+
+/**
+ * POST /api/orders/:id/send-telegram-reminder
+ * Manually push a Sales Order reminder directly via Telegram Bot
+ */
+router.post('/:id/send-telegram-reminder', authenticateToken, async (req, res) => {
+    try {
+        const po = db.prepare(`
+            SELECT po.*, c.company_name
+            FROM purchase_orders po
+            LEFT JOIN clients c ON po.client_id = c.id
+            WHERE po.id = ?
+        `).get(req.params.id);
+
+        if (!po) {
+            return res.status(404).json({ success: false, error: 'Order not found.' });
+        }
+
+        const { chat_id } = req.body || {};
+        const result = await pushOrderReminderViaTelegram(db, {
+            id: po.id,
+            po_number: po.po_number,
+            so_number: po.so_number || po.po_number.replace('PO-', 'SO-'),
+            company_name: po.company_name,
+            priority_status: po.priority_status || 'RUSH',
+            is_active_today: po.is_active_today,
+            reminder_at: po.reminder_at || getManilaDateTime(),
+            reminder_note: po.reminder_note
+        }, chat_id || null);
+
+        logAudit({
+            userId: req.user.id,
+            userName: req.user.name,
+            userRole: req.user.role,
+            action: 'SEND_SO_TELEGRAM_REMINDER',
+            entityType: 'PURCHASE_ORDER',
+            entityId: po.po_number,
+            details: { chat_id: chat_id || null, result },
+            ipAddress: req.ip
+        });
+
+        return res.json({
+            success: !!result?.success,
+            telegramSent: !!result?.success,
+            needsChatId: !!result?.needsChatId,
+            botUsername: result?.botUsername || 'NKBManufbot',
+            message: result?.success
+                ? `Telegram Bot reminder sent for ${po.so_number || po.po_number}!`
+                : (result?.error || 'Could not send Telegram reminder.'),
+            data: result
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 /**

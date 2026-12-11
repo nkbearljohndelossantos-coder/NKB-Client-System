@@ -1,6 +1,6 @@
 {
   "success": true,
-  "count": 105,
+  "count": 139,
   "batch_scaling": {
     "batch_size": 100,
     "uom": "kg"
@@ -36,7 +36,7 @@
         },
         {
           "material_code": "FRG-AGC-002",
-          "material_name": "ARIANA GRANDE CLOUD ",
+          "material_name": "ARIANA GRANDE CLOUD",
           "category": "Cosmetic",
           "required_quantity": 14,
           "uom": "kg",
@@ -98,7 +98,7 @@
         },
         {
           "material_code": "FRG-AGC-002",
-          "material_name": "ARIANA GRANDE CLOUD ",
+          "material_name": "ARIANA GRANDE CLOUD",
           "category": "Cosmetic",
           "required_quantity": 9,
           "uom": "kg",
@@ -286,7 +286,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 3,
           "uom": "kg",
@@ -439,7 +439,7 @@
     {
       "formula_id": 3,
       "formula_code": "FORM-2026-0013",
-      "formula_name": "BELLASKIN 24K PDRN GOLD SERUM 5.0 (30g)",
+      "formula_name": "BELLASKIN & SKEENCARE 24K PDRN GOLD SERUM 5.0 (30g)",
       "product_category": "Cosmetic",
       "active_version": "V8.0",
       "version_status": "APPROVED",
@@ -722,7 +722,7 @@
           "category": "Cosmetic",
           "required_quantity": 10,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-ELEM100-QUAD-01",
@@ -774,7 +774,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 3,
           "uom": "kg",
@@ -896,7 +896,7 @@
           "category": "Cosmetic",
           "required_quantity": 10,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-ELEM100-QUAD-01",
@@ -948,7 +948,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
@@ -1090,7 +1090,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
@@ -1152,11 +1152,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 10,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-MERQUAT3330",
@@ -1254,11 +1254,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 11,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-DEO-AEROSOL",
@@ -1503,9 +1503,9 @@
       "formula_code": "FORM-2026-0113",
       "formula_name": "BELLASKIN HCI TINTED SUNBLOCK CREAM 1.3",
       "product_category": "Cosmetic",
-      "active_version": "V2.0",
+      "active_version": "V3.0",
       "version_status": "APPROVED",
-      "compounding_code": "CP-1218",
+      "compounding_code": "CP-1729",
       "batch_size": 100,
       "batch_uom": "kg",
       "total_raw_materials_count": 19,
@@ -1726,11 +1726,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 5,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-CDEA-01",
@@ -1863,6 +1863,140 @@
       ]
     },
     {
+      "formula_id": 151,
+      "formula_code": "FORM-2026-0161",
+      "formula_name": "BELLASKIN MAINTENANCE NIGHT CREAM 1.2",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1906",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 15,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 77.98,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-CETIRIZINE",
+          "material_name": "CETIRIZINE",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "MEDINOVA"
+        },
+        {
+          "material_code": "RM-SHEA-01",
+          "material_name": "SHEA BUTTER",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-PROCOL-HACHI",
+          "material_name": "PROPYLENE GLYCOL (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-CYCLO-01",
+          "material_name": "CYCLOPENTA (KALIO)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-TRET-01",
+          "material_name": "\tTRETINOIN (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 0.03,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-HYALURONAN-01",
+          "material_name": "HYALURONAN 16 MULTICOMPLEX",
+          "category": "Cosmetic",
+          "required_quantity": 0.3,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "FR-MANGO-PASSION",
+          "material_name": "MANGO PASSION SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.09,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-TEA-01",
+          "material_name": "TEA (Triethanolamine)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-NOVEMER",
+          "material_name": "NOVEMER EC-2",
+          "category": "Cosmetic",
+          "required_quantity": 1.5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        }
+      ]
+    },
+    {
       "formula_id": 41,
       "formula_code": "FORM-2026-0051",
       "formula_name": "BELLASKIN MAINTENANCE TONER 1.3",
@@ -1948,7 +2082,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 1.1,
           "uom": "kg",
@@ -3719,6 +3853,130 @@
       ]
     },
     {
+      "formula_id": 144,
+      "formula_code": "FORM-2026-0154",
+      "formula_name": "BOMBSHELL",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1685",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-BB-0018",
+          "material_name": "BOMBSHELL",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 145,
+      "formula_code": "FORM-2026-0155",
+      "formula_name": "BRIGHT CRYSTAL",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1694",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-BC-0018",
+          "material_name": "BRIGHT CRYSTAL",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
       "formula_id": 16,
       "formula_code": "FORM-2026-0026",
       "formula_name": "BRIGHTEST SKIN TINTED SUNSCREEN 3.1",
@@ -4017,6 +4275,68 @@
       ]
     },
     {
+      "formula_id": 137,
+      "formula_code": "FORM-2026-0147",
+      "formula_name": "BVLGARI AQUA",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1648",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-BA-0018",
+          "material_name": "BVLGARI AQUA",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "THE GRASSE FRAGRANCE COMPANY INC."
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
       "formula_id": 106,
       "formula_code": "FORM-2026-0116",
       "formula_name": "BVLGARI EXTREME",
@@ -4046,11 +4366,11 @@
         },
         {
           "material_code": "FRG-BE-003",
-          "material_name": "BVLGARI EXTREAM",
+          "material_name": "BULGARI EXTREME",
           "category": "FRAGRANCE",
           "required_quantity": 14,
           "uom": "kg",
-          "supplier": "Approved Supplier"
+          "supplier": "THE GRASSE FRAGRANCE COMPANY INC."
         },
         {
           "material_code": "RM-PEG40-01",
@@ -4067,6 +4387,60 @@
           "required_quantity": 2,
           "uom": "kg",
           "supplier": "ASTERIA"
+        }
+      ]
+    },
+    {
+      "formula_id": 136,
+      "formula_code": "FORM-2026-0146",
+      "formula_name": "BVLGARI EXTREME",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1642",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 76,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-BE-00018",
+          "material_name": "Bvlgari Extreme",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "THE GRASSE FRAGRANCE COMPANY INC."
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         }
       ]
     },
@@ -4108,11 +4482,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 11,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-DEO-AEROSOL",
@@ -4231,6 +4605,68 @@
           "required_quantity": 2,
           "uom": "kg",
           "supplier": "ASTERIA"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 138,
+      "formula_code": "FORM-2026-0148",
+      "formula_name": "CREED AVENTUS",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1706",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FR-CREED-AVENTUS",
+          "material_name": "CREED AVENTUS",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         },
         {
           "material_code": "MAT-WAT-01",
@@ -4501,6 +4937,44 @@
       ]
     },
     {
+      "formula_id": 171,
+      "formula_code": "FORM-2026-0181",
+      "formula_name": "D&G Blue",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2156",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 3,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 68,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "FRG-0234",
+          "material_name": "D&G",
+          "category": "Cosmetic",
+          "required_quantity": 30,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        }
+      ]
+    },
+    {
       "formula_id": 53,
       "formula_code": "FORM-2026-0063",
       "formula_name": "DR VANESSA GREEN FEMININE WASH (GUAVA) FOR DAILY USE 2.0 (100mL)",
@@ -4538,11 +5012,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 13,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-MERQUAT3330",
@@ -4585,12 +5059,12 @@
           "supplier": "KALIOREXI"
         },
         {
-          "material_code": "RM-LACTIC-FW",
-          "material_name": "LACTIC ACID (FW)",
+          "material_code": "RM-LACTIC-PCT",
+          "material_name": "LACTIC ACID 88% (PCT)",
           "category": "Cosmetic",
           "required_quantity": 0.2,
           "uom": "kg",
-          "supplier": "FW SPA"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-SALT-01",
@@ -4648,11 +5122,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 13,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-MERQUAT3330",
@@ -4695,12 +5169,12 @@
           "supplier": "KALIOREXI"
         },
         {
-          "material_code": "RM-LACTIC-FW",
-          "material_name": "LACTIC ACID (FW)",
+          "material_code": "RM-LACTIC-PCT",
+          "material_name": "LACTIC ACID 88% (PCT)",
           "category": "Cosmetic",
           "required_quantity": 0.2,
           "uom": "kg",
-          "supplier": "FW SPA"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-SALT-01",
@@ -4771,6 +5245,130 @@
           "required_quantity": 2,
           "uom": "kg",
           "supplier": "ASTERIA"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 146,
+      "formula_code": "FORM-2026-0156",
+      "formula_name": "ECLAT WOMEN",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1701",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-EW-0018",
+          "material_name": "ECLAT WOMEN",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 142,
+      "formula_code": "FORM-2026-0152",
+      "formula_name": "ENGLISH PEAR",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1675",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-JME-0018",
+          "material_name": "ENGISH PEAR & fREESIA",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         },
         {
           "material_code": "MAT-WAT-01",
@@ -4897,6 +5495,124 @@
           "required_quantity": 0.5,
           "uom": "kg",
           "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 153,
+      "formula_code": "FORM-2026-0163",
+      "formula_name": "GELIS GIDERM FACIAL MOISTURIZING CREAM 2.0 (50mL)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1934",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 13,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 77.7,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3.5,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 2.5,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-IHD-01",
+          "material_name": "IHD (ISOHEXADECANE)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-STEARIC",
+          "material_name": "STEARIC ACID (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-CETOSTEARYL-REDO",
+          "material_name": "CETOSTEARYL ALCOHOL",
+          "category": "Cosmetic",
+          "required_quantity": 3.5,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-SUNFLOWER",
+          "material_name": "SUNFLOWER OIL",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-PETROLEUM-01",
+          "material_name": "PETROLEUM JELLY (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-HARMONIE-SHEA",
+          "material_name": "HARMONIE SHEA BUTTER EMULSION",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-HYALURONAN-01",
+          "material_name": "HYALURONAN 16 MULTICOMPLEX",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
         }
       ]
     },
@@ -5100,7 +5816,7 @@
           "category": "Cosmetic",
           "required_quantity": 7,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-PROCOL-01",
@@ -5160,7 +5876,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 0.3,
           "uom": "kg",
@@ -5274,7 +5990,7 @@
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-STEARYL ALC-01",
@@ -5359,22 +6075,132 @@
       ]
     },
     {
-      "formula_id": 14,
-      "formula_code": "FORM-2026-0024",
-      "formula_name": "HERCHOICE CICA CREAM 2.0",
+      "formula_id": 155,
+      "formula_code": "FORM-2026-0165",
+      "formula_name": "HECHOICE CICA TONER  W PDRN 4.3 (ALCOHOL FREE) 120mL",
       "product_category": "Cosmetic",
       "active_version": "V1.0",
       "version_status": "APPROVED",
-      "compounding_code": "CP-2026-0027",
+      "compounding_code": "CP-2014",
       "batch_size": 100,
       "batch_uom": "kg",
-      "total_raw_materials_count": 14,
+      "total_raw_materials_count": 12,
       "raw_materials_needed": [
         {
           "material_code": "MAT-WAT-01",
           "material_name": "DE-IONIZED WATER",
           "category": "Cosmetic",
-          "required_quantity": 73.54,
+          "required_quantity": 76.47,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 13,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ROSEPDRN-01",
+          "material_name": "ROSE PDRN (HERBAGEN DAMASK-PDRN)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-LS-MUCIN",
+          "material_name": "LS MUCIN",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "FR-OLIVE-01",
+          "material_name": "OLIVE SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.03,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-POL20-01",
+          "material_name": "POL20 (POLYSORBATE 20) - FW",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 164,
+      "formula_code": "FORM-2026-0174",
+      "formula_name": "HERCHOICE CICA CREAM W PDRN 2.1",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2096",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 16,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 72.9,
           "uom": "kg",
           "supplier": "MAYNILAD"
         },
@@ -5459,12 +6285,28 @@
           "supplier": "CHEMICO"
         },
         {
-          "material_code": "FR-DAISY-JJJ",
-          "material_name": "DAISY EUA SO FRESH SCENT - JJJ",
+          "material_code": "RM-ROSEPDRN-01",
+          "material_name": "ROSE PDRN (HERBAGEN DAMASK-PDRN)",
           "category": "Cosmetic",
-          "required_quantity": 0.06,
+          "required_quantity": 0.5,
           "uom": "kg",
-          "supplier": "JJJ SHOP"
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-LS-MUCIN",
+          "material_name": "LS MUCIN",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-OLIVE-01",
+          "material_name": "OLIVE SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "FW SPA"
         },
         {
           "material_code": "RM-NOVEMER",
@@ -5485,16 +6327,16 @@
       ]
     },
     {
-      "formula_id": 36,
-      "formula_code": "FORM-2026-0046",
-      "formula_name": "HERCHOICE CICA FACIAL FOAM 1.2 (100mL=103g)",
+      "formula_id": 163,
+      "formula_code": "FORM-2026-0173",
+      "formula_name": "HERCHOICE CICA FACIAL FOAM W PDRN 3.1 (100mL)",
       "product_category": "Cosmetic",
-      "active_version": "V1.0",
+      "active_version": "V2.0",
       "version_status": "APPROVED",
-      "compounding_code": "CP-0316",
+      "compounding_code": "CP-2088",
       "batch_size": 100,
       "batch_uom": "kg",
-      "total_raw_materials_count": 15,
+      "total_raw_materials_count": 16,
       "raw_materials_needed": [
         {
           "material_code": "MAT-WAT-01",
@@ -5505,10 +6347,10 @@
           "supplier": "MAYNILAD"
         },
         {
-          "material_code": "RM-DI-EDTA",
-          "material_name": "DISODIUM EDTA",
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
           "category": "Cosmetic",
-          "required_quantity": 0.1,
+          "required_quantity": 1.6,
           "uom": "kg",
           "supplier": "HACHIMORI"
         },
@@ -5522,11 +6364,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 10.7,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-PROCOL-01",
@@ -5537,28 +6379,12 @@
           "supplier": "TRANSWORLD"
         },
         {
-          "material_code": "RM-DMDM-01",
-          "material_name": "DMDM HYDANTOIN",
-          "category": "Cosmetic",
-          "required_quantity": 0.8,
-          "uom": "kg",
-          "supplier": "FW SPA"
-        },
-        {
           "material_code": "RM-MERQUAT3330",
           "material_name": "MERQUAT PLUS 3330 POLYMER",
           "category": "Cosmetic",
           "required_quantity": 2.1,
           "uom": "kg",
           "supplier": "CHEMICO"
-        },
-        {
-          "material_code": "RM-NIA-01",
-          "material_name": "NIACINAMIDE (HACHIMORI)",
-          "category": "Cosmetic",
-          "required_quantity": 1.6,
-          "uom": "kg",
-          "supplier": "HACHIMORI"
         },
         {
           "material_code": "RM-CARBO-AQUA-SF1",
@@ -5569,12 +6395,12 @@
           "supplier": "CHEMICO"
         },
         {
-          "material_code": "FR-LOVESPELL-CHEM",
-          "material_name": "LOVESPELL FRAGRANCE OIL",
+          "material_code": "FR-OLIVE-01",
+          "material_name": "OLIVE SCENT",
           "category": "Cosmetic",
-          "required_quantity": 0.3,
+          "required_quantity": 0.2,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "FW SPA"
         },
         {
           "material_code": "RM-MENTHOL-01",
@@ -5593,12 +6419,36 @@
           "supplier": "REDOLENCE"
         },
         {
+          "material_code": "RM-DMDM-01",
+          "material_name": "DMDM HYDANTOIN",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
           "material_code": "RM-ALOE-XT-01",
           "material_name": "ALOE VERA EXTRACT (SOGOMI)",
           "category": "Cosmetic",
-          "required_quantity": 1.6,
+          "required_quantity": 1,
           "uom": "kg",
           "supplier": "SOGOMI CORP."
+        },
+        {
+          "material_code": "RM-ROSEPDRN-01",
+          "material_name": "ROSE PDRN (HERBAGEN DAMASK-PDRN)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-LS-MUCIN",
+          "material_name": "LS MUCIN",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
         },
         {
           "material_code": "RM-CENTELLA",
@@ -5612,7 +6462,7 @@
           "material_code": "RM-TEA-01",
           "material_name": "TEA (Triethanolamine)",
           "category": "Cosmetic",
-          "required_quantity": 0.8,
+          "required_quantity": 1,
           "uom": "kg",
           "supplier": "FW SPA"
         }
@@ -5621,7 +6471,7 @@
     {
       "formula_id": 55,
       "formula_code": "FORM-2026-0065",
-      "formula_name": "HERCHOICE CICA SERUM 2.1C (50mL)",
+      "formula_name": "HERCHOICE CICA SERUM  W PDRN 2.1C (50mL)",
       "product_category": "Cosmetic",
       "active_version": "V1.0",
       "version_status": "APPROVED",
@@ -5739,124 +6589,6 @@
           "material_name": "TEA (Triethanolamine)",
           "category": "Cosmetic",
           "required_quantity": 0.4,
-          "uom": "kg",
-          "supplier": "FW SPA"
-        }
-      ]
-    },
-    {
-      "formula_id": 33,
-      "formula_code": "FORM-2026-0043",
-      "formula_name": "HERCHOICE CICA TONER 2.11 (120mL ->106g)",
-      "product_category": "Cosmetic",
-      "active_version": "V1.0",
-      "version_status": "APPROVED",
-      "compounding_code": "CP-0286",
-      "batch_size": 100,
-      "batch_uom": "kg",
-      "total_raw_materials_count": 13,
-      "raw_materials_needed": [
-        {
-          "material_code": "MAT-WAT-01",
-          "material_name": "DE-IONIZED WATER",
-          "category": "Cosmetic",
-          "required_quantity": 40.98,
-          "uom": "kg",
-          "supplier": "MAYNILAD"
-        },
-        {
-          "material_code": "RM-DI-EDTA",
-          "material_name": "DISODIUM EDTA",
-          "category": "Cosmetic",
-          "required_quantity": 0.1,
-          "uom": "kg",
-          "supplier": "HACHIMORI"
-        },
-        {
-          "material_code": "RM-NIA-01",
-          "material_name": "NIACINAMIDE (HACHIMORI)",
-          "category": "Cosmetic",
-          "required_quantity": 0.2,
-          "uom": "kg",
-          "supplier": "HACHIMORI"
-        },
-        {
-          "material_code": "RM-PROCOL-01",
-          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
-          "category": "Cosmetic",
-          "required_quantity": 4,
-          "uom": "kg",
-          "supplier": "TRANSWORLD"
-        },
-        {
-          "material_code": "RM-GLYCE-01",
-          "material_name": "GLYCERIN (CHEMREZ)",
-          "category": "Cosmetic",
-          "required_quantity": 0.2,
-          "uom": "kg",
-          "supplier": "CHEMREZ"
-        },
-        {
-          "material_code": "RM-ETHYL-ALC-01",
-          "material_name": "ETHYL ALCOHOL - IND01",
-          "category": "Cosmetic",
-          "required_quantity": 49,
-          "uom": "kg",
-          "supplier": "LOYAL FAMILY"
-        },
-        {
-          "material_code": "RM-PEG40-01",
-          "material_name": "PEG40 - MEDMULS COH 40",
-          "category": "Cosmetic",
-          "required_quantity": 2,
-          "uom": "kg",
-          "supplier": "REDOLENCE"
-        },
-        {
-          "material_code": "RM-CENTELLA",
-          "material_name": "CENTELLA (BE GREEN CENTELLA)",
-          "category": "Cosmetic",
-          "required_quantity": 1,
-          "uom": "kg",
-          "supplier": "CHEMICO"
-        },
-        {
-          "material_code": "RM-ISCA-PEG-01",
-          "material_name": "ISCAGUARD PEG",
-          "category": "Cosmetic",
-          "required_quantity": 0.8,
-          "uom": "kg",
-          "supplier": "CHEMICO"
-        },
-        {
-          "material_code": "FR-GREENTEA-JJJ",
-          "material_name": "GREENTEA SCENT",
-          "category": "Cosmetic",
-          "required_quantity": 0.02,
-          "uom": "kg",
-          "supplier": "JJJ SHOP"
-        },
-        {
-          "material_code": "RM-ORANGE-BIO",
-          "material_name": "ORANGE BIO - ORIGINAL EXTRACT 5748CSB",
-          "category": "Cosmetic",
-          "required_quantity": 0.8,
-          "uom": "kg",
-          "supplier": "KALIOREXI"
-        },
-        {
-          "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
-          "category": "Cosmetic",
-          "required_quantity": 0.6,
-          "uom": "kg",
-          "supplier": "SBS"
-        },
-        {
-          "material_code": "RM-TEA-01",
-          "material_name": "TEA (Triethanolamine)",
-          "category": "Cosmetic",
-          "required_quantity": 0.3,
           "uom": "kg",
           "supplier": "FW SPA"
         }
@@ -6223,12 +6955,12 @@
           "supplier": "HACHIMORI"
         },
         {
-          "material_code": "RM-LACTIC-FW",
-          "material_name": "LACTIC ACID (FW)",
+          "material_code": "RM-LACTIC-PCT",
+          "material_name": "LACTIC ACID 88% (PCT)",
           "category": "Cosmetic",
           "required_quantity": 0.1,
           "uom": "kg",
-          "supplier": "FW SPA"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-ZINCPCA-01",
@@ -6346,7 +7078,7 @@
           "category": "Cosmetic",
           "required_quantity": 7,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-PROCOL-01",
@@ -6406,7 +7138,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
@@ -7011,6 +7743,68 @@
       ]
     },
     {
+      "formula_id": 165,
+      "formula_code": "FORM-2026-0175",
+      "formula_name": "INCANTO SHINE",
+      "product_category": "Perfume No Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2123",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 73,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "PAR-IS-0001",
+          "material_name": "INCANTO SHINE (SCENT)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "CRT AROMA"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
       "formula_id": 125,
       "formula_code": "FORM-2026-0135",
       "formula_name": "INLOVE",
@@ -7328,7 +8122,7 @@
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-SHEA-01",
@@ -7883,6 +8677,238 @@
       ]
     },
     {
+      "formula_id": 140,
+      "formula_code": "FORM-2026-0150",
+      "formula_name": "LACOSTE BLACK",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1665",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-LB-007",
+          "material_name": "LACOSTE BLACK",
+          "category": "FRAGRANCE",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "Approved Supplier"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 158,
+      "formula_code": "FORM-2026-0168",
+      "formula_name": "LACOSTE BLACK",
+      "product_category": "Perfume No Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2032",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 73,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "PAR-LB-0001",
+          "material_name": "LACOSTE BLACK (SCENT)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 167,
+      "formula_code": "FORM-2026-0177",
+      "formula_name": "LACOSTE BLUE",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2130",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 80,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-00215",
+          "material_name": "LACOSTE BLUE",
+          "category": "Cosmetic",
+          "required_quantity": 14,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 147,
+      "formula_code": "FORM-2026-0157",
+      "formula_name": "Lacoste Red",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1717",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 76,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-LB-0018",
+          "material_name": "LACOSTE RED",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        }
+      ]
+    },
+    {
       "formula_id": 71,
       "formula_code": "FORM-2026-0081",
       "formula_name": "LACOSTE WHITE ",
@@ -8117,11 +9143,11 @@
     {
       "formula_id": 39,
       "formula_code": "FORM-2026-0049",
-      "formula_name": "NATASHA LIP SERUM 3.0",
+      "formula_name": "NATASHA / ROYCE B LIP SERUM 3.0",
       "product_category": "Cosmetic",
-      "active_version": "V1.0",
+      "active_version": "V2.0",
       "version_status": "APPROVED",
-      "compounding_code": "CP-0361",
+      "compounding_code": "CP-1927",
       "batch_size": 100,
       "batch_uom": "kg",
       "total_raw_materials_count": 7,
@@ -8130,7 +9156,7 @@
           "material_code": "RM-MAKIGREEN",
           "material_name": "MAKIGREEN GF",
           "category": "Cosmetic",
-          "required_quantity": 25,
+          "required_quantity": 24.7,
           "uom": "kg",
           "supplier": "CHEMICO"
         },
@@ -8152,7 +9178,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 0.25,
           "uom": "kg",
@@ -8170,7 +9196,7 @@
           "material_code": "RM-R27",
           "material_name": "DK PGT Paste R27",
           "category": "Cosmetic",
-          "required_quantity": 0.5,
+          "required_quantity": 0.8,
           "uom": "kg",
           "supplier": "CHEMICO"
         },
@@ -8179,6 +9205,572 @@
           "material_name": "STRAWBERRY FLAVOR (OIL SOLUBLE) - FW",
           "category": "Cosmetic",
           "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 143,
+      "formula_code": "FORM-2026-0153",
+      "formula_name": "NECTARINE",
+      "product_category": "Perfume Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1680",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 64,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-JMN-0018",
+          "material_name": "NECTARINE BLOOSOM HONEY",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "THE GRASSE FRAGRANCE COMPANY INC."
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 14,
+      "formula_code": "FORM-2026-0024",
+      "formula_name": "OLD HERCHOICE CICA CREAM 2.0",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2026-0027",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 14,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 73.54,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-SOLASTEMIS",
+          "material_name": "SOLASTEMIS",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 7,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-SHEA-01",
+          "material_name": "SHEA BUTTER",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CYCLO-01",
+          "material_name": "CYCLOPENTA (KALIO)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-DAISY-JJJ",
+          "material_name": "DAISY EUA SO FRESH SCENT - JJJ",
+          "category": "Cosmetic",
+          "required_quantity": 0.06,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-NOVEMER",
+          "material_name": "NOVEMER EC-2",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-TEA-01",
+          "material_name": "TEA (Triethanolamine)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 36,
+      "formula_code": "FORM-2026-0046",
+      "formula_name": "OLD HERCHOICE CICA FACIAL FOAM 1.2 (100mL=103g)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-0316",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 15,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 64.4,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-SLES-01",
+          "material_name": "SLES GEL (TEXAPON)",
+          "category": "Cosmetic",
+          "required_quantity": 5.3,
+          "uom": "kg",
+          "supplier": "CCT"
+        },
+        {
+          "material_code": "RM-EMPIGEN",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
+          "category": "Cosmetic",
+          "required_quantity": 10.7,
+          "uom": "kg",
+          "supplier": "PCT"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 5.3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-DMDM-01",
+          "material_name": "DMDM HYDANTOIN",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-MERQUAT3330",
+          "material_name": "MERQUAT PLUS 3330 POLYMER",
+          "category": "Cosmetic",
+          "required_quantity": 2.1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 1.6,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-CARBO-AQUA-SF1",
+          "material_name": "CARBOPOL AQUA SF-1",
+          "category": "Cosmetic",
+          "required_quantity": 5.3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-LOVESPELL-CHEM",
+          "material_name": "LOVESPELL FRAGRANCE OIL",
+          "category": "Cosmetic",
+          "required_quantity": 0.3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-MENTHOL-01",
+          "material_name": "MENTHOL CRYSTALS",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "SOGOMI CORP."
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1.1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-ALOE-XT-01",
+          "material_name": "ALOE VERA EXTRACT (SOGOMI)",
+          "category": "Cosmetic",
+          "required_quantity": 1.6,
+          "uom": "kg",
+          "supplier": "SOGOMI CORP."
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-TEA-01",
+          "material_name": "TEA (Triethanolamine)",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 149,
+      "formula_code": "FORM-2026-0159",
+      "formula_name": "OLD HERCHOICE CICA SERUM 2.1 (50mL)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1806",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 14,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 75.12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 7,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-ALOE-XT-01",
+          "material_name": "ALOE VERA EXTRACT (SOGOMI)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "SOGOMI CORP."
+        },
+        {
+          "material_code": "RM-ETHYL-ALC-01",
+          "material_name": "ETHYL ALCOHOL - IND01",
+          "category": "Cosmetic",
+          "required_quantity": 8,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "FR-ORANGE-CHEM",
+          "material_name": "SWEET ORANGE SCENT (HANBIT-CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 0.04,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-SWEET-OREN-01",
+          "material_name": "SWEET ORANGE EO (PROESSENCES)",
+          "category": "Cosmetic",
+          "required_quantity": 0.04,
+          "uom": "kg",
+          "supplier": "PROESSENCES INC."
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-TEA-01",
+          "material_name": "TEA (Triethanolamine)",
+          "category": "Cosmetic",
+          "required_quantity": 0.4,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "SBS"
+        }
+      ]
+    },
+    {
+      "formula_id": 33,
+      "formula_code": "FORM-2026-0043",
+      "formula_name": "OLD HERCHOICE CICA TONER 2.11 (120mL ->106g)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-0286",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 13,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 40.98,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-ETHYL-ALC-01",
+          "material_name": "ETHYL ALCOHOL - IND01",
+          "category": "Cosmetic",
+          "required_quantity": 49,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-CENTELLA",
+          "material_name": "CENTELLA (BE GREEN CENTELLA)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-GREENTEA-JJJ",
+          "material_name": "GREENTEA SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.02,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-ORANGE-BIO",
+          "material_name": "ORANGE BIO - ORIGINAL EXTRACT 5748CSB",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 0.6,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-TEA-01",
+          "material_name": "TEA (Triethanolamine)",
+          "category": "Cosmetic",
+          "required_quantity": 0.3,
           "uom": "kg",
           "supplier": "FW SPA"
         }
@@ -8235,6 +9827,68 @@
           "required_quantity": 2,
           "uom": "kg",
           "supplier": "ASTERIA"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 159,
+      "formula_code": "FORM-2026-0169",
+      "formula_name": "PINK CHIFFON",
+      "product_category": "Perfume No Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2055",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 73,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "PAR-FC-0001",
+          "material_name": "PINK CHIFFON (SCENT)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         },
         {
           "material_code": "MAT-WAT-01",
@@ -8359,6 +10013,60 @@
           "required_quantity": 2,
           "uom": "kg",
           "supplier": "ASTERIA"
+        }
+      ]
+    },
+    {
+      "formula_id": 160,
+      "formula_code": "FORM-2026-0170",
+      "formula_name": "PURE SEDUCTION",
+      "product_category": "Perfume No Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2062",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 79,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "PAR-PS-0001",
+          "material_name": "PURE SEDUCTION (SCENT)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         }
       ]
     },
@@ -8508,11 +10216,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 13,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-MERQUAT3330",
@@ -8555,12 +10263,12 @@
           "supplier": "KALIOREXI"
         },
         {
-          "material_code": "RM-LACTIC-FW",
-          "material_name": "LACTIC ACID (FW)",
+          "material_code": "RM-LACTIC-PCT",
+          "material_name": "LACTIC ACID 88% (PCT)",
           "category": "Cosmetic",
           "required_quantity": 0.2,
           "uom": "kg",
-          "supplier": "FW SPA"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-GREEN-COLORANT-SOLN",
@@ -9067,6 +10775,154 @@
       ]
     },
     {
+      "formula_id": 141,
+      "formula_code": "FORM-2026-0151",
+      "formula_name": "SELENA GOMEZ",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1883",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 76,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-SG-001",
+          "material_name": "SELENA GOMEZ",
+          "category": "Cosmetic",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 154,
+      "formula_code": "FORM-2026-0164",
+      "formula_name": "SKEENCARE 4-IN-1 ALCOHOL-FREE TONER 3.4",
+      "product_category": "Cosmetic",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2006",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 10,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 77.65,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 13,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-HYALURONAN-01",
+          "material_name": "HYALURONAN 16 MULTICOMPLEX",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-CERAMIDE",
+          "material_name": "CERAMIDE (CERASKIN P)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "BRENNTAG"
+        },
+        {
+          "material_code": "FR-ALOE-VERA",
+          "material_name": "ALOE VERA SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.05,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-POL80-01",
+          "material_name": "POL80 (PRODUCT 39 AT - CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        }
+      ]
+    },
+    {
       "formula_id": 48,
       "formula_code": "FORM-2026-0058",
       "formula_name": "SKEENCARE HIGH END PEELING CHARCOAL SOAP 70g 2.1 11KG",
@@ -9510,7 +11366,7 @@
           "category": "Cosmetic",
           "required_quantity": 2.7,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-TRET-01",
@@ -9546,7 +11402,7 @@
         },
         {
           "material_code": "RM-CITRIC-POWDER",
-          "material_name": "CITRIC ACID POWER (QUAD)",
+          "material_name": "CITRIC ACID POWDER (SBS)",
           "category": "Cosmetic",
           "required_quantity": 4.9,
           "uom": "kg",
@@ -9692,7 +11548,7 @@
           "category": "Cosmetic",
           "required_quantity": 1,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-COCONUT",
@@ -9786,7 +11642,7 @@
           "category": "Cosmetic",
           "required_quantity": 2,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-MINERAL-OIL",
@@ -9863,13 +11719,139 @@
       ]
     },
     {
+      "formula_id": 148,
+      "formula_code": "FORM-2026-0158",
+      "formula_name": "SKEENCARE REJUV TONER 1.0 (1L - 945g)",
+      "product_category": "Cosmetic",
+      "active_version": "V4.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1760",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 14,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 38.47,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 4.8,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-ETHYL-ALC-01",
+          "material_name": "ETHYL ALCOHOL - IND01",
+          "category": "Cosmetic",
+          "required_quantity": 45,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-VIT E-01",
+          "material_name": "VITAMIN E (SYNTHETIC)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-TRET-01",
+          "material_name": "\tTRETINOIN (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 0.03,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-HYDROQUINONE-01",
+          "material_name": "HYDROQUINONE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-POL80-01",
+          "material_name": "POL80 (PRODUCT 39 AT - CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-GREENTEA-JJJ",
+          "material_name": "GREENTEA SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        }
+      ]
+    },
+    {
       "formula_id": 34,
       "formula_code": "FORM-2026-0044",
       "formula_name": "SKEENCARE SUNBLOCK LOTION 1.1 (MILKYWAY)",
       "product_category": "Cosmetic",
-      "active_version": "V1.0",
+      "active_version": "V2.0",
       "version_status": "APPROVED",
-      "compounding_code": "CP-0294",
+      "compounding_code": "CP-1954",
       "batch_size": 100,
       "batch_uom": "kg",
       "total_raw_materials_count": 14,
@@ -9985,6 +11967,180 @@
           "required_quantity": 0.1,
           "uom": "kg",
           "supplier": "ENVIRONMENTAL"
+        }
+      ]
+    },
+    {
+      "formula_id": 150,
+      "formula_code": "FORM-2026-0160",
+      "formula_name": "SKEENCARE SUNSCREEN CREAM 4.2",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1847",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 20,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 75.46,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ-30",
+          "material_name": "ULTREZ-30",
+          "category": "Cosmetic",
+          "required_quantity": 0.6,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ANATASE-01",
+          "material_name": "TiO2 (TITANIUM ANATASE)",
+          "category": "Cosmetic",
+          "required_quantity": 0.01,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-C12-15",
+          "material_name": "  \t FINSOLV TN (C12-15 ALKYL BENZOATE)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ABOVENZONE",
+          "material_name": "AVOBENZONE",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-OMC-01",
+          "material_name": "OMC  (CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CR50",
+          "material_name": "CR50  (SI01-2 TIO2 CR-50)",
+          "category": "Cosmetic",
+          "required_quantity": 0.9,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-SALACOS-P8",
+          "material_name": "SALACOS  P-8 (ETHYLHEXYL PALMITATE)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-OCTOCRYL-01",
+          "material_name": "OCTOCRYLENE (KALIO)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-SF1550",
+          "material_name": "SF 1550  (PHENYL TRIMETICONE)",
+          "category": "Cosmetic",
+          "required_quantity": 0.4,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-BUCOL-02",
+          "material_name": "BUTYLENE GLYCOL - ACTIVONOL (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-PEHG-01",
+          "material_name": "PEHG (FORMULAB)",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "FORMULAB"
+        },
+        {
+          "material_code": "FR-MELON-FW",
+          "material_name": "MELON SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.03,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-NOVEMER",
+          "material_name": "NOVEMER EC-2",
+          "category": "Cosmetic",
+          "required_quantity": 0.9,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-SUNCATDE-01",
+          "material_name": "SUNCAT DE",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "BRENNTAG"
         }
       ]
     },
@@ -10160,11 +12316,11 @@
         },
         {
           "material_code": "RM-EMPIGEN",
-          "material_name": "EMPIGEN BS/FA (COCAMIDOPROPYL BETAINE)",
+          "material_name": "COCAMIDOPROPYL BETAINE (PCT)",
           "category": "Cosmetic",
           "required_quantity": 10,
           "uom": "kg",
-          "supplier": "CHEMICO"
+          "supplier": "PCT"
         },
         {
           "material_code": "RM-MERQUAT3330",
@@ -10221,6 +12377,768 @@
           "required_quantity": 3,
           "uom": "kg",
           "supplier": "FW SPA"
+        }
+      ]
+    },
+    {
+      "formula_id": 131,
+      "formula_code": "FORM-2026-0141",
+      "formula_name": "SKINOVA HAND FEET KNUCKLE LIGHTENING CREAM 1.0 (150g)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1623",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 18,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 64.33,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.15,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-CETOSTEARYL-REDO",
+          "material_name": "CETOSTEARYL ALCOHOL",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-COSMOWAX-01",
+          "material_name": "COSMO WAX-D / PROMULGEN D",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-PETROLEUM-01",
+          "material_name": "PETROLEUM JELLY (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 6,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-IHD-01",
+          "material_name": "IHD (ISOHEXADECANE)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-TRET-01",
+          "material_name": "\tTRETINOIN (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 0.12,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-BHT",
+          "material_name": "BHT (BUTYLATED HYDROXYTOLUENE)",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-COCONUT",
+          "material_name": "COCONUT OIL",
+          "category": "Cosmetic",
+          "required_quantity": 2.5,
+          "uom": "kg",
+          "supplier": "GOLDEN PEE-WEE"
+        },
+        {
+          "material_code": "RM-STEARIC",
+          "material_name": "STEARIC ACID (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 0.4,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-SWEETBERRIES-KALIO",
+          "material_name": "SWEET BERRIES SCENT 362226 (KALIO)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        }
+      ]
+    },
+    {
+      "formula_id": 133,
+      "formula_code": "FORM-2026-0143",
+      "formula_name": "SKINOVA NIGHT CREAM 1.0. (50g)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1632",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 18,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 65.8,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.15,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-CETOSTEARYL-REDO",
+          "material_name": "CETOSTEARYL ALCOHOL",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-COSMOWAX-01",
+          "material_name": "COSMO WAX-D / PROMULGEN D",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-PETROLEUM-01",
+          "material_name": "PETROLEUM JELLY (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 6,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-IHD-01",
+          "material_name": "IHD (ISOHEXADECANE)",
+          "category": "Cosmetic",
+          "required_quantity": 5,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-TRET-01",
+          "material_name": "\tTRETINOIN (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-BHT",
+          "material_name": "BHT (BUTYLATED HYDROXYTOLUENE)",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-COCONUT",
+          "material_name": "COCONUT OIL",
+          "category": "Cosmetic",
+          "required_quantity": 2.5,
+          "uom": "kg",
+          "supplier": "GOLDEN PEE-WEE"
+        },
+        {
+          "material_code": "RM-STEARIC",
+          "material_name": "STEARIC ACID (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 0.4,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-BABYPOWDER-KALIO",
+          "material_name": "BABY POWDER FRAGRANCE OIL",
+          "category": "Cosmetic",
+          "required_quantity": 0.05,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        }
+      ]
+    },
+    {
+      "formula_id": 134,
+      "formula_code": "FORM-2026-0144",
+      "formula_name": "SKINOVA SUNSCREEN CREAM 1.0 (50g)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1636",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 16,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 79.22,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ULTREZ10",
+          "material_name": "ULTREZ-10 CARBOPOL",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-ANATASE-01",
+          "material_name": "TiO2 (TITANIUM ANATASE)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-OMC-01",
+          "material_name": "OMC  (CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 4,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-OCTOCRYL-01",
+          "material_name": "OCTOCRYLENE (KALIO)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "KALIOREXI"
+        },
+        {
+          "material_code": "RM-ELEM100-QUAD-01",
+          "material_name": "ELEM100 (DIMETHICONE 100CST - QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-SHEA-01",
+          "material_name": "SHEA BUTTER",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-IHD-01",
+          "material_name": "IHD (ISOHEXADECANE)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "FR-SWEETP-PEA-REDO",
+          "material_name": "SWEET PEA SWEET (REDO)",
+          "category": "Cosmetic",
+          "required_quantity": 0.08,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-NOVEMER",
+          "material_name": "NOVEMER EC-2",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-SUNCATDE-01",
+          "material_name": "SUNCAT DE",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "BRENNTAG"
+        },
+        {
+          "material_code": "RM-POL80-01",
+          "material_name": "POL80 (PRODUCT 39 AT - CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 0.3,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        }
+      ]
+    },
+    {
+      "formula_id": 132,
+      "formula_code": "FORM-2026-0142",
+      "formula_name": "SKINOVA TONER 1.0 (120mL)",
+      "product_category": "Cosmetic",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1628",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 14,
+      "raw_materials_needed": [
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 37.07,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        },
+        {
+          "material_code": "RM-DI-EDTA",
+          "material_name": "DISODIUM EDTA",
+          "category": "Cosmetic",
+          "required_quantity": 0.1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-NIA-01",
+          "material_name": "NIACINAMIDE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-GLYCE-01",
+          "material_name": "GLYCERIN (CHEMREZ)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "CHEMREZ"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 4.8,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "RM-ETHYL-ALC-01",
+          "material_name": "ETHYL ALCOHOL - IND01",
+          "category": "Cosmetic",
+          "required_quantity": 45,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "FR-GREENTEA-JJJ",
+          "material_name": "GREENTEA SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-VIT E-01",
+          "material_name": "VITAMIN E (SYNTHETIC)",
+          "category": "Cosmetic",
+          "required_quantity": 0.5,
+          "uom": "kg",
+          "supplier": "FW SPA"
+        },
+        {
+          "material_code": "RM-TRET-01",
+          "material_name": "\tTRETINOIN (QUAD)",
+          "category": "Cosmetic",
+          "required_quantity": 0.03,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "RM-HYDROQUINONE-01",
+          "material_name": "HYDROQUINONE (HACHIMORI)",
+          "category": "Cosmetic",
+          "required_quantity": 6.3,
+          "uom": "kg",
+          "supplier": "HACHIMORI"
+        },
+        {
+          "material_code": "RM-ISCA-PEG-01",
+          "material_name": "ISCAGUARD PEG",
+          "category": "Cosmetic",
+          "required_quantity": 0.8,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        },
+        {
+          "material_code": "RM-CITRIC-POWDER",
+          "material_name": "CITRIC ACID POWDER (SBS)",
+          "category": "Cosmetic",
+          "required_quantity": 0.2,
+          "uom": "kg",
+          "supplier": "SBS"
+        },
+        {
+          "material_code": "RM-POL80-01",
+          "material_name": "POL80 (PRODUCT 39 AT - CHEMICO)",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "CHEMICO"
+        }
+      ]
+    },
+    {
+      "formula_id": 162,
+      "formula_code": "FORM-2026-0172",
+      "formula_name": "STRAWBERRY CHAMPAGNE",
+      "product_category": "Perfume No-Brand",
+      "active_version": "V3.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2112",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 85,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FGN-2026-0056",
+          "material_name": "STRAWBERRY CHAMPAYNE (SCENT",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "JJJ SHOP"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 168,
+      "formula_code": "FORM-2026-0178",
+      "formula_name": "SWEET PEA",
+      "product_category": "Perfume Brand",
+      "active_version": "V2.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2139",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 68,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FR-SWEETP-PEA-REDO",
+          "material_name": "SWEET PEA SWEET (REDO)",
+          "category": "Cosmetic",
+          "required_quantity": 14,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 169,
+      "formula_code": "FORM-2026-0179",
+      "formula_name": "SWEET PEA",
+      "product_category": "Perfume No Brand",
+      "active_version": "V1.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-2145",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 6,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 73,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FR-SWEETP-PEA-REDO",
+          "material_name": "SWEET PEA SWEET (REDO)",
+          "category": "Cosmetic",
+          "required_quantity": 9,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
+        },
+        {
+          "material_code": "MAT-WAT-01",
+          "material_name": "DE-IONIZED WATER",
+          "category": "Cosmetic",
+          "required_quantity": 12,
+          "uom": "kg",
+          "supplier": "MAYNILAD"
         }
       ]
     },
@@ -10562,7 +13480,7 @@
           "category": "Cosmetic",
           "required_quantity": 3,
           "uom": "kg",
-          "supplier": "QUAD"
+          "supplier": "SBS"
         },
         {
           "material_code": "RM-COCONUT",
@@ -10743,6 +13661,60 @@
           "required_quantity": 12,
           "uom": "kg",
           "supplier": "MAYNILAD"
+        }
+      ]
+    },
+    {
+      "formula_id": 139,
+      "formula_code": "FORM-2026-0149",
+      "formula_name": "VERSACE EROS",
+      "product_category": "Perfume Brand",
+      "active_version": "V3.0",
+      "version_status": "APPROVED",
+      "compounding_code": "CP-1879",
+      "batch_size": 100,
+      "batch_uom": "kg",
+      "total_raw_materials_count": 5,
+      "raw_materials_needed": [
+        {
+          "material_code": "RM-ETHYL-ALC-02",
+          "material_name": "ETHYL ALCOHOL - IND02",
+          "category": "Cosmetic",
+          "required_quantity": 76,
+          "uom": "kg",
+          "supplier": "LOYAL FAMILY"
+        },
+        {
+          "material_code": "RM-PROCOL-01",
+          "material_name": "PROPYLENE GLYCOL (TRANSWORLD)",
+          "category": "Cosmetic",
+          "required_quantity": 3,
+          "uom": "kg",
+          "supplier": "TRANSWORLD"
+        },
+        {
+          "material_code": "FRG-VE-014",
+          "material_name": "VERSACE EROS (GRASSE)",
+          "category": "FRAGRANCE",
+          "required_quantity": 18,
+          "uom": "kg",
+          "supplier": "THE GRASSE FRAGRANCE COMPANY INC."
+        },
+        {
+          "material_code": "RM-PEG40-01",
+          "material_name": "PEG40 - MEDMULS COH 40",
+          "category": "Cosmetic",
+          "required_quantity": 1,
+          "uom": "kg",
+          "supplier": "REDOLENCE"
+        },
+        {
+          "material_code": "RM-DPG",
+          "material_name": "DPG (DIPROPYLENE GLYCOL)",
+          "category": "Cosmetic",
+          "required_quantity": 2,
+          "uom": "kg",
+          "supplier": "QUAD"
         }
       ]
     },

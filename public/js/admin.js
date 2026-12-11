@@ -43,18 +43,31 @@ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = window.NKB.escapeHtml;
 }
 
-function formatWhatsAppUrl(rawPhone, message = '') {
-    if (!rawPhone) return '#';
-    let clean = String(rawPhone).replace(/[^\d+]/g, '');
-    if (clean.startsWith('0')) {
-        clean = '63' + clean.slice(1);
-    } else if (clean.startsWith('+')) {
-        clean = clean.slice(1);
+async function sendTelegramPing({ chatId = null, username = null, text = '', title = 'Staff Alert' } = {}) {
+    if (!text) return;
+    NKB.showToast('✈️ Sending message via Telegram Bot...', 'info');
+    try {
+        const res = await NKB.api('/api/notifications/send-telegram', {
+            method: 'POST',
+            body: JSON.stringify({
+                chat_id: chatId || undefined,
+                text,
+                title
+            })
+        });
+        if (res && res.telegramSent) {
+            NKB.showToast('✈️ Sent directly via Telegram Bot!', 'success');
+        } else {
+            NKB.showToast((res && res.message) || 'Telegram Chat ID not linked yet.', 'warning');
+            if (res && res.needsChatId && window.NKB_Agents && typeof window.NKB_Agents.openTelegramSettingsModal === 'function') {
+                window.NKB_Agents.openTelegramSettingsModal();
+            }
+        }
+    } catch (_) {
+        NKB.showToast('Failed to send Telegram message.', 'error');
     }
-    const textParam = message ? `?text=${encodeURIComponent(message)}` : '';
-    return `https://wa.me/${clean}${textParam}`;
 }
-window.formatWhatsAppUrl = formatWhatsAppUrl;
+window.sendTelegramPing = sendTelegramPing;
 
 async function ensureCategoriesLoaded() {
     if (!cachedCategories || cachedCategories.length === 0) {
@@ -635,12 +648,7 @@ function switchTab(tabId) {
 function isFinishedPO(po) {
     if (!po) return false;
     const st = String(po.status || '').trim().toUpperCase();
-    if (st === 'COMPLETED' || st === 'DELIVERED') return true;
-    if (Number(po.is_delivered) === 1) return true;
-    const totalQty = po.total_target_quantity || (po.items || []).reduce((s, i) => s + (Number(i.target_quantity) || 0), 0);
-    const totalDel = (po.items || []).reduce((s, i) => s + Number(i.delivered_quantity != null ? i.delivered_quantity : (i.total_delivered || 0)), 0);
-    if (totalQty > 0 && totalDel >= totalQty) return true;
-    return false;
+    return st === 'COMPLETED';
 }
 window.isFinishedPO = isFinishedPO;
 
@@ -1023,6 +1031,10 @@ async function loadOrders() {
             const itemsList = (po.items && po.items.length > 0)
                 ? po.items.map(it => {
                     const hasJO = it.jo_number;
+                    const targetQty = Number(it.target_quantity) || 0;
+                    const deliveredQty = Number(it.total_delivered != null ? it.total_delivered : (it.delivered_quantity || 0));
+                    const pctDel = targetQty > 0 ? Math.min(100, Math.round((deliveredQty / targetQty) * 100)) : 0;
+                    const barColor = pctDel >= 100 ? 'bg-emerald-500' : (pctDel > 0 ? 'bg-indigo-600' : 'bg-slate-300');
                     return `
                     <div class="flex flex-col gap-1 text-[11px] bg-slate-50 hover:bg-slate-100/70 p-2 rounded-xl border border-slate-200 transition mb-1 last:mb-0">
                         <div class="flex items-center justify-between gap-2">
@@ -1035,6 +1047,16 @@ async function loadOrders() {
                                 ${canViewPrices && it.unit_price !== null && it.unit_price !== undefined ? `
                                     <span class="text-[10px] text-emerald-900 font-bold font-mono">@ ₱${Number(it.unit_price).toFixed(2)}</span>
                                 ` : ''}
+                            </div>
+                        </div>
+                        <!-- Actual Delivery Linear Progress Bar -->
+                        <div class="space-y-0.5 pt-0.5">
+                            <div class="flex justify-between items-center text-[9.5px] font-mono">
+                                <span class="text-slate-500 font-semibold">Delivered:</span>
+                                <span class="font-bold ${pctDel >= 100 ? 'text-emerald-700' : (pctDel > 0 ? 'text-indigo-700' : 'text-slate-500')}">${NKB.formatNumber(deliveredQty)} / ${NKB.formatNumber(targetQty)} (${pctDel}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                <div class="${barColor} h-1.5 rounded-full transition-all duration-300" style="width: ${pctDel}%"></div>
                             </div>
                         </div>
                         <div class="pt-1 border-t border-slate-200/60 flex justify-between items-center text-[10px]">
@@ -2824,9 +2846,9 @@ async function loadDeliveries() {
                             </button>
                         `}
 
-                        <!-- WhatsApp / SMS Dispatch Milestone Notice -->
-                        <button onclick="openDispatchAlertModal('${dr.id}')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-xl text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shadow-xs" title="WhatsApp & SMS Dispatch Milestone">
-                            <span>📲</span><span class="hidden xl:inline">Alert</span>
+                        <!-- Telegram Bot Dispatch Milestone Notice -->
+                        <button onclick="openDispatchAlertModal('${dr.id}')" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-300 rounded-xl text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer shadow-xs" title="Telegram Bot Dispatch Milestone">
+                            <span>✈️</span><span class="hidden xl:inline">Telegram</span>
                         </button>
 
                         <!-- 3-Dot (•••) Dropdown Menu -->
@@ -2837,8 +2859,8 @@ async function loadDeliveries() {
                             <div id="dr-menu-${dr.id}" class="table-action-menu hidden absolute right-0 mt-1 w-52 bg-white rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-40 text-left animate-fade-in font-medium text-xs divide-y divide-slate-100">
                                 <div class="py-1">
                                     <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">DR Actions</div>
-                                    <button onclick="openDispatchAlertModal('${dr.id}')" class="w-full flex items-center gap-2 px-3 py-1.5 text-emerald-700 hover:bg-emerald-50 transition text-left cursor-pointer font-bold">
-                                        <span>📲</span><span>WhatsApp / SMS Alert</span>
+                                    <button onclick="openDispatchAlertModal('${dr.id}')" class="w-full flex items-center gap-2 px-3 py-1.5 text-sky-700 hover:bg-sky-50 transition text-left cursor-pointer font-bold">
+                                        <span>✈️</span><span>Telegram Bot Alert</span>
                                     </button>
                                     <button onclick="openViewDRModal('${dr.id}')" class="w-full flex items-center gap-2 px-3 py-1.5 text-slate-700 hover:bg-slate-50 transition text-left cursor-pointer">
                                         <span>🔍</span><span>View DR Details</span>
@@ -7886,6 +7908,16 @@ async function openEditClientModal(clientId) {
                             <input type="text" id="edit-client-tin" value="${client.tin || ''}" placeholder="000-000-000-000" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
                         </div>
                     </div>
+                    <div class="grid grid-cols-2 gap-3 p-2.5 bg-sky-50/70 border border-sky-200 rounded-xl">
+                        <div>
+                            <label class="block text-sky-900 mb-1">✈️ Telegram Chat ID</label>
+                            <input type="text" id="edit-client-tg-chat-id" value="${client.telegram_chat_id || ''}" placeholder="e.g. 123456789" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1">Telegram @Username</label>
+                            <input type="text" id="edit-client-tg-username" value="${client.telegram_username || ''}" placeholder="@username" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white font-mono">
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-slate-600 mb-1">Business Address (Optional)</label>
                         <input type="text" id="edit-client-address" value="${client.address || ''}" placeholder="Building, Street, City, Metro Manila" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
@@ -7931,6 +7963,8 @@ async function submitEditClient(e, clientId) {
     const contact_person = document.getElementById('edit-client-contact').value;
     const email = document.getElementById('edit-client-email').value;
     const phone = document.getElementById('edit-client-phone').value;
+    const telegram_chat_id = document.getElementById('edit-client-tg-chat-id')?.value.trim();
+    const telegram_username = document.getElementById('edit-client-tg-username')?.value.trim().replace(/^@/, '');
     const tin = document.getElementById('edit-client-tin').value;
     const address = document.getElementById('edit-client-address').value;
     const default_billing_policy = document.getElementById('edit-client-policy').value;
@@ -7946,6 +7980,8 @@ async function submitEditClient(e, clientId) {
             contact_person,
             email,
             phone,
+            telegram_chat_id,
+            telegram_username,
             tin,
             address,
             is_vyuceutical_ops,
@@ -10827,8 +10863,8 @@ async function openViewDRModal(drId) {
                         <a href="/print-dr.html?id=${dr.id}" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1">
                             🖨️ Print DR
                         </a>
-                        <button type="button" onclick="openDispatchAlertModal('${dr.id}')" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="WhatsApp & SMS Dispatch Milestone Alert">
-                            <span>📲</span><span>WhatsApp / SMS Alert</span>
+                        <button type="button" onclick="openDispatchAlertModal('${dr.id}')" class="px-3.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer" title="Telegram Bot Dispatch Milestone Alert">
+                            <span>✈️</span><span>Telegram Bot Alert</span>
                         </button>
                         ${(dr.status === 'ACCEPTED' && canInvoice) ? `
                             <button onclick="closeModal(); openGenerateInvoiceModal('${dr.id}', '${dr.dr_number}', '${dr.company_name}', ${dr.total_accepted})" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm">
@@ -10844,7 +10880,7 @@ async function openViewDRModal(drId) {
 }
 window.openViewDRModal = openViewDRModal;
 
-// 6g. WhatsApp & SMS Dispatch Milestone Notification Modal
+// 6g. Telegram Bot Dispatch Milestone Notification Modal
 async function openDispatchAlertModal(drId) {
     const root = document.getElementById('modals-root');
     if (!root) return;
@@ -10853,8 +10889,8 @@ async function openDispatchAlertModal(drId) {
     root.innerHTML = `
         <div class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-3">
-                <div class="text-3xl animate-bounce">📲</div>
-                <div class="text-sm font-bold text-slate-800">Generating WhatsApp & SMS Dispatch Alert...</div>
+                <div class="text-3xl animate-bounce">✈️</div>
+                <div class="text-sm font-bold text-slate-800">Generating Telegram Bot Dispatch Alert...</div>
                 <div class="text-xs text-slate-500">Preparing tracking link and milestone message</div>
             </div>
         </div>
@@ -10886,13 +10922,13 @@ async function openDispatchAlertModal(drId) {
                 <!-- Header -->
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-xl text-emerald-600 flex-shrink-0">
-                            📲
+                        <div class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-xl text-sky-600 flex-shrink-0">
+                            ✈️
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h3 class="text-base font-black text-slate-900">WhatsApp & SMS Dispatch Milestone</h3>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Live DR Notice</span>
+                                <h3 class="text-base font-black text-slate-900">Telegram Bot Dispatch Milestone</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300">@${data.botUsername || 'NKBManufbot'}</span>
                             </div>
                             <p class="text-xs text-slate-500">${data.drNumber} • PO: ${data.poNumber} • ${data.recipientName}</p>
                         </div>
@@ -10908,12 +10944,12 @@ async function openDispatchAlertModal(drId) {
                             <span class="font-extrabold text-slate-900 text-xs">${data.recipientName || 'Client Recipient'}</span>
                         </div>
                         <div>
-                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Mobile Phone (PH)</span>
-                            <span class="font-mono font-bold text-indigo-700 text-xs">${data.recipientPhone ? '+' + data.recipientPhone : 'No mobile registered'}</span>
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Telegram Target</span>
+                            <span class="font-mono font-bold text-sky-700 text-xs">${data.telegramChatId ? `Chat ID: ${data.telegramChatId}` : (data.telegramUsername ? '@' + data.telegramUsername : (data.defaultChatIdConfigured ? 'Default System Chat' : 'Not linked yet'))}</span>
                         </div>
                         <div>
                             <span class="text-[10px] text-slate-400 uppercase font-bold block">Milestone Status</span>
-                            ${data.whatsappNotifiedAt ? `
+                            ${data.telegramNotifiedAt ? `
                                 <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
                                     <span>✅</span><span>Milestone Dispatched</span>
                                 </span>
@@ -10929,35 +10965,27 @@ async function openDispatchAlertModal(drId) {
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
                             <label class="font-bold text-slate-800 flex items-center gap-1.5">
-                                <span>💬</span><span>Pre-Formatted Milestone Message Preview</span>
+                                <span>💬</span><span>Pre-Formatted Telegram Message Preview</span>
                             </label>
                             <button type="button" onclick="copyDispatchMessage()" class="text-[11px] text-indigo-600 font-bold hover:underline flex items-center gap-1 cursor-pointer">
                                 <span>📋</span><span>Copy Text</span>
                             </button>
                         </div>
-                        <div class="p-4 bg-emerald-950 text-emerald-100 rounded-2xl border border-emerald-800 font-mono text-[11px] whitespace-pre-wrap select-all leading-relaxed shadow-inner max-h-56 overflow-y-auto" id="dispatch-message-text">${safeEscape(data.message)}</div>
+                        <div class="p-4 bg-slate-900 text-sky-100 rounded-2xl border border-slate-700 font-mono text-[11px] whitespace-pre-wrap select-all leading-relaxed shadow-inner max-h-56 overflow-y-auto" id="dispatch-message-text">${safeEscape(data.message)}</div>
                     </div>
 
-                    <!-- Instant Click-to-Send Actions -->
+                    <!-- Instant Direct Telegram Bot Actions -->
                     <div class="space-y-2">
                         <label class="font-bold text-slate-800 flex items-center gap-1.5">
-                            <span>🚀</span><span>Instant Dispatch Channels</span>
+                            <span>🚀</span><span>Direct Telegram Bot Dispatch</span>
                         </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <!-- WhatsApp -->
-                            <button type="button" onclick="sendViaWhatsApp('${drId}', '${encodeURIComponent(data.whatsappUrl)}')" class="p-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white rounded-2xl font-bold shadow-md shadow-emerald-600/30 transition flex flex-col items-center justify-center gap-1 text-center cursor-pointer group">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Telegram Bot Direct Send -->
+                            <button type="button" onclick="sendViaTelegram('${drId}')" class="p-3 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white rounded-2xl font-bold shadow-md shadow-sky-600/30 transition flex flex-col items-center justify-center gap-1 text-center cursor-pointer group">
                                 <div class="flex items-center gap-1.5 text-sm">
-                                    <span>🟢</span><span>Send WhatsApp</span>
+                                    <span>✈️</span><span>Send via Telegram Bot</span>
                                 </div>
-                                <span class="text-[10px] text-emerald-100 font-normal">Opens chat with pre-filled text</span>
-                            </button>
-
-                            <!-- SMS -->
-                            <button type="button" onclick="sendViaSMS('${drId}', '${encodeURIComponent(data.smsUrl)}')" class="p-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl font-bold shadow-md shadow-indigo-600/30 transition flex flex-col items-center justify-center gap-1 text-center cursor-pointer group">
-                                <div class="flex items-center gap-1.5 text-sm">
-                                    <span>📱</span><span>Send Native SMS</span>
-                                </div>
-                                <span class="text-[10px] text-indigo-100 font-normal">Launches default SMS messenger</span>
+                                <span class="text-[10px] text-sky-100 font-normal">Sends directly via @${data.botUsername || 'NKBManufbot'}</span>
                             </button>
 
                             <!-- Log Only / Resend Record -->
@@ -10983,7 +11011,7 @@ async function openDispatchAlertModal(drId) {
                                         <tr>
                                             <th class="py-2 px-3">Date & Time</th>
                                             <th class="py-2 px-3">Channel</th>
-                                            <th class="py-2 px-3">Recipient Phone</th>
+                                            <th class="py-2 px-3">Recipient</th>
                                             <th class="py-2 px-3">Status</th>
                                         </tr>
                                     </thead>
@@ -10992,7 +11020,7 @@ async function openDispatchAlertModal(drId) {
                                             <tr class="hover:bg-slate-50">
                                                 <td class="py-2 px-3 text-slate-600 whitespace-nowrap">${NKB.formatDate(h.sent_at)}</td>
                                                 <td class="py-2 px-3 font-bold text-slate-800">
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] ${h.channel === 'WHATSAPP' ? 'bg-emerald-100 text-emerald-800' : (h.channel === 'SMS' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800')}">${h.channel}</span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] bg-sky-100 text-sky-800">${h.channel}</span>
                                                 </td>
                                                 <td class="py-2 px-3 font-mono text-slate-700">${h.recipient_phone || '—'}</td>
                                                 <td class="py-2 px-3 text-emerald-700 font-bold">${h.status === 'SENT' ? '✅ Sent' : h.status}</td>
@@ -11003,7 +11031,7 @@ async function openDispatchAlertModal(drId) {
                             </div>
                         ` : `
                             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center text-slate-400 text-xs italic">
-                                No dispatch milestones logged yet. Click WhatsApp or SMS above to notify the client!
+                                No dispatch milestones logged yet. Click Send via Telegram Bot above to notify the client!
                             </div>
                         `}
                     </div>
@@ -11011,7 +11039,7 @@ async function openDispatchAlertModal(drId) {
 
                 <!-- Footer -->
                 <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span class="text-[11px] text-slate-500">Auto-formatted with Philippine mobile format (+639...)</span>
+                    <button type="button" onclick="window.NKB_Agents && window.NKB_Agents.openTelegramSettingsModal()" class="text-[11px] text-sky-600 hover:underline font-bold cursor-pointer">🤖 Configure Telegram Bot / Chat ID</button>
                     <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">Close</button>
                 </div>
             </div>
@@ -11029,38 +11057,34 @@ function copyDispatchMessage() {
 }
 window.copyDispatchMessage = copyDispatchMessage;
 
-async function sendViaWhatsApp(drId, encodedUrl) {
-    const url = decodeURIComponent(encodedUrl);
-    window.open(url, '_blank');
+async function sendViaTelegram(drId) {
+    NKB.showToast('✈️ Sending dispatch alert via Telegram Bot...', 'info');
     try {
-        await NKB.api(`/api/deliveries/${drId}/send-dispatch-alert`, {
+        const res = await NKB.api(`/api/deliveries/${drId}/send-dispatch-alert`, {
             method: 'POST',
-            body: JSON.stringify({ channel: 'WHATSAPP' })
+            body: JSON.stringify({ channel: 'TELEGRAM' })
         });
-        NKB.showToast('🟢 WhatsApp milestone opened & recorded in audit log!', 'success');
-        openDispatchAlertModal(drId);
-    } catch (_) {}
+        if (res && res.telegramSent) {
+            NKB.showToast('✈️ Telegram Bot dispatch alert sent & recorded!', 'success');
+            openDispatchAlertModal(drId);
+        } else {
+            NKB.showToast((res && res.message) || 'Telegram Chat ID not configured for this client/system.', 'warning');
+            if (res && res.telegramResult && res.telegramResult.needsChatId && window.NKB_Agents && typeof window.NKB_Agents.openTelegramSettingsModal === 'function') {
+                window.NKB_Agents.openTelegramSettingsModal();
+            } else {
+                openDispatchAlertModal(drId);
+            }
+        }
+    } catch (_) {
+        NKB.showToast('Failed to send Telegram dispatch alert.', 'error');
+    }
 }
-window.sendViaWhatsApp = sendViaWhatsApp;
-
-async function sendViaSMS(drId, encodedUrl) {
-    const url = decodeURIComponent(encodedUrl);
-    window.location.href = url;
-    try {
-        await NKB.api(`/api/deliveries/${drId}/send-dispatch-alert`, {
-            method: 'POST',
-            body: JSON.stringify({ channel: 'SMS' })
-        });
-        NKB.showToast('📱 SMS client opened & milestone recorded in audit log!', 'success');
-        openDispatchAlertModal(drId);
-    } catch (_) {}
-}
-window.sendViaSMS = sendViaSMS;
+window.sendViaTelegram = sendViaTelegram;
 
 async function recordDispatchMilestone(drId) {
     const res = await NKB.api(`/api/deliveries/${drId}/send-dispatch-alert`, {
         method: 'POST',
-        body: JSON.stringify({ channel: 'ALL' })
+        body: JSON.stringify({ channel: 'MILESTONE_ONLY' })
     });
     if (res.success) {
         NKB.showToast('🔔 Dispatch milestone recorded in audit trail!', 'success');
@@ -11891,6 +11915,16 @@ function openCreateClientModal() {
                             <input type="text" id="client-tin" placeholder="000-000-000-000" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
                         </div>
                     </div>
+                    <div class="grid grid-cols-2 gap-3 p-2.5 bg-sky-50/70 border border-sky-200 rounded-xl">
+                        <div>
+                            <label class="block text-sky-900 mb-1">✈️ Telegram Chat ID</label>
+                            <input type="text" id="client-tg-chat-id" placeholder="e.g. 123456789" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1">Telegram @Username</label>
+                            <input type="text" id="client-tg-username" placeholder="@username" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white font-mono">
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-slate-600 mb-1">Business Address (Optional)</label>
                         <input type="text" id="client-address" placeholder="Building, Street, City, Metro Manila" class="w-full px-3 py-2 border rounded-xl bg-slate-50">
@@ -11952,6 +11986,8 @@ async function submitCreateClient(e) {
     const contactPerson = document.getElementById('client-contact').value;
     const email = document.getElementById('client-email').value;
     const phone = document.getElementById('client-phone').value;
+    const telegram_chat_id = document.getElementById('client-tg-chat-id')?.value.trim();
+    const telegram_username = document.getElementById('client-tg-username')?.value.trim().replace(/^@/, '');
     const tin = document.getElementById('client-tin').value;
     const address = document.getElementById('client-address').value;
     const policy = document.getElementById('client-policy').value;
@@ -11966,6 +12002,8 @@ async function submitCreateClient(e) {
             contact_person: contactPerson,
             email,
             phone,
+            telegram_chat_id,
+            telegram_username,
             tin,
             address,
             is_vyuceutical_ops: isVyuceutical,
@@ -12396,14 +12434,14 @@ async function loadUsers() {
                     <td class="py-3 px-4">
                         <div class="font-bold text-slate-900">${u.name}</div>
                         <div class="text-[11px] text-slate-400 font-mono">${u.email}</div>
-                        ${(u.whatsapp_number || u.phone) ? `
-                            <div class="mt-1 flex items-center gap-1.5">
-                                <a href="${formatWhatsAppUrl(u.whatsapp_number || u.phone, 'Hello ' + u.name + ', notification from NKB Operations.')}" target="_blank" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-[10px] font-bold inline-flex items-center gap-1 transition" title="Open WhatsApp Chat">
-                                    <span>💬</span>
-                                    <span>${u.whatsapp_number || u.phone}</span>
-                                </a>
+                        ${(u.telegram_chat_id || u.telegram_username) ? `
+                            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="sendTelegramPing({ chatId: '${u.telegram_chat_id || ''}', username: '${u.telegram_username || ''}', text: '👋 Hello <b>${(u.name || '').replace(/'/g, "\\'")}</b>, test ping from NKB Operations.', title: 'Staff Ping' })" class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-[10px] font-bold inline-flex items-center gap-1 transition cursor-pointer" title="Send Telegram Bot Ping">
+                                    <span>✈️</span>
+                                    <span>${u.telegram_username ? '@' + u.telegram_username : 'Chat ' + u.telegram_chat_id}</span>
+                                </button>
                             </div>
-                        ` : '<div class="text-[10px] text-slate-400 italic mt-0.5">No WhatsApp set</div>'}
+                        ` : '<div class="text-[10px] text-slate-400 italic mt-0.5">No Telegram linked</div>'}
                     </td>
                     <td class="py-3 px-4">
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border ${roleBadges[u.role] || 'bg-slate-100 text-slate-800 border-slate-200'}">
@@ -12574,10 +12612,16 @@ async function openCreateUserModal() {
                         <label class="block text-slate-700 mb-1 font-bold">Corporate / Login Email <span class="text-rose-500">*</span></label>
                         <input type="email" id="usr-email" placeholder="staff@nkbmanufacturing.com" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     </div>
-                    <div>
-                        <label class="block text-slate-700 mb-1 font-bold">WhatsApp / Mobile Contact Number</label>
-                        <input type="text" id="usr-whatsapp" placeholder="+63 917 123 4567 or 09171234567" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-mono">
-                        <p class="text-[10px] text-slate-400 mt-1">Used for automated WhatsApp / SMS notifications on QC inspections and requisition alerts.</p>
+                    <div class="grid grid-cols-2 gap-3 p-2.5 bg-sky-50/70 border border-sky-200 rounded-xl">
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">✈️ Telegram Chat ID</label>
+                            <input type="text" id="usr-tg-chat-id" placeholder="e.g. 123456789" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">Telegram @Username</label>
+                            <input type="text" id="usr-tg-username" placeholder="@username" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
+                        <p class="col-span-2 text-[10px] text-sky-700">Used for automated Telegram Bot reminders on QC inspections, SO queues, and requisition alerts.</p>
                     </div>
                     <div>
                         <label class="block text-slate-700 mb-1 font-bold">Initial Password <span class="text-rose-500">*</span></label>
@@ -12623,7 +12667,8 @@ async function submitCreateUser(e) {
     e.preventDefault();
     const name = document.getElementById('usr-name')?.value.trim();
     const email = document.getElementById('usr-email')?.value.trim();
-    const whatsapp_number = document.getElementById('usr-whatsapp')?.value.trim();
+    const telegram_chat_id = document.getElementById('usr-tg-chat-id')?.value.trim();
+    const telegram_username = document.getElementById('usr-tg-username')?.value.trim().replace(/^@/, '');
     const password = document.getElementById('usr-pwd')?.value;
     const role = document.getElementById('usr-role')?.value;
     const client_id = role === 'CLIENT' ? document.getElementById('usr-client-id')?.value : null;
@@ -12647,7 +12692,7 @@ async function submitCreateUser(e) {
     try {
         const res = await NKB.api('/api/users', {
             method: 'POST',
-            body: JSON.stringify({ name, email, password, role, client_id, phone: whatsapp_number, whatsapp_number })
+            body: JSON.stringify({ name, email, password, role, client_id, telegram_chat_id, telegram_username })
         });
 
         if (res.success) {
@@ -12728,10 +12773,16 @@ async function openEditUserModal(userId) {
                         <label class="block text-slate-700 mb-1 font-bold">Corporate / Login Email <span class="text-rose-500">*</span></label>
                         <input type="email" id="usr-edit-email" value="${u.email ? u.email.replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     </div>
-                    <div>
-                        <label class="block text-slate-700 mb-1 font-bold">WhatsApp / Mobile Contact Number</label>
-                        <input type="text" id="usr-edit-whatsapp" value="${(u.whatsapp_number || u.phone || '').replace(/"/g, '&quot;')}" placeholder="+63 917 123 4567 or 09171234567" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition font-mono">
-                        <p class="text-[10px] text-slate-400 mt-1">Used for automated WhatsApp / SMS notifications on QC inspections and requisition alerts.</p>
+                    <div class="grid grid-cols-2 gap-3 p-2.5 bg-sky-50/70 border border-sky-200 rounded-xl">
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">✈️ Telegram Chat ID</label>
+                            <input type="text" id="usr-edit-tg-chat-id" value="${(u.telegram_chat_id || '').replace(/"/g, '&quot;')}" placeholder="e.g. 123456789" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">Telegram @Username</label>
+                            <input type="text" id="usr-edit-tg-username" value="${(u.telegram_username || '').replace(/"/g, '&quot;')}" placeholder="@username" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
+                        <p class="col-span-2 text-[10px] text-sky-700">Used for automated Telegram Bot reminders on QC inspections and requisition alerts.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -12787,7 +12838,8 @@ async function submitEditUser(e, userId) {
     e.preventDefault();
     const name = document.getElementById('usr-edit-name')?.value.trim();
     const email = document.getElementById('usr-edit-email')?.value.trim();
-    const whatsapp_number = document.getElementById('usr-edit-whatsapp')?.value.trim();
+    const telegram_chat_id = document.getElementById('usr-edit-tg-chat-id')?.value.trim();
+    const telegram_username = document.getElementById('usr-edit-tg-username')?.value.trim().replace(/^@/, '');
     const role = document.getElementById('usr-edit-role')?.value;
     const client_id = role === 'CLIENT' ? document.getElementById('usr-edit-client-id')?.value : null;
     const is_active_el = document.getElementById('usr-edit-status');
@@ -12816,7 +12868,7 @@ async function submitEditUser(e, userId) {
     }
 
     try {
-        const payload = { name, email, role, is_active, client_id, phone: whatsapp_number, whatsapp_number };
+        const payload = { name, email, role, is_active, client_id, telegram_chat_id, telegram_username };
         if (password) payload.password = password;
 
         const res = await NKB.api(`/api/users/${userId}`, {
@@ -13027,8 +13079,9 @@ async function loadPurchasingRequisitions() {
     };
 
     tbody.innerHTML = res.data.map(r => {
-        const reqWa = r.requested_by_whatsapp || r.requested_by_phone;
-        const qcWa = r.qc_inspector_whatsapp || r.qc_inspector_phone;
+        const reqTgChatId = r.requested_by_telegram_chat_id || '';
+        const reqTgUser = r.requested_by_telegram_username || '';
+        const hasReqTg = !!(reqTgChatId || reqTgUser);
         
         let statusLabel = r.status;
         if (r.status === 'PENDING_QC') statusLabel = '🔬 PENDING QC';
@@ -13100,7 +13153,7 @@ async function loadPurchasingRequisitions() {
             <td class="py-3 px-4 text-slate-500 text-xs">
                 <div class="flex items-center gap-1 font-semibold text-slate-800">
                     <span>${r.requested_by_name}</span>
-                    ${reqWa ? `<a href="${formatWhatsAppUrl(reqWa, `Hello, regarding requisition for PO ${r.po_number}: `)}" target="_blank" title="WhatsApp Requester" class="text-emerald-600 hover:text-emerald-700 text-xs">💬</a>` : ''}
+                    ${hasReqTg ? `<button type="button" onclick="sendTelegramPing({ chatId: '${reqTgChatId}', username: '${reqTgUser}', text: '📋 <b>Requisition Follow-up:</b> PO ${r.po_number} (${r.materials_needed.slice(0, 60).replace(/'/g, '')})', title: 'Requisition Follow-up' })" title="Send Telegram Bot Reminder to Requester" class="text-sky-600 hover:text-sky-700 text-xs cursor-pointer">✈️</button>` : ''}
                 </div>
                 <div class="text-[10px] text-slate-400 font-mono">${NKB.formatDate(r.created_at)}</div>
             </td>
@@ -13884,8 +13937,10 @@ async function openUpdateRequisitionModal(reqId) {
     const root = document.getElementById('modals-root');
     if (!root) return;
 
-    const reqWa = r.requested_by_whatsapp || r.requested_by_phone;
-    const qcWa = r.qc_inspector_whatsapp || r.qc_inspector_phone;
+    const reqTgChatId = r.requested_by_telegram_chat_id || '';
+    const reqTgUser = r.requested_by_telegram_username || '';
+    const qcTgChatId = r.qc_inspector_telegram_chat_id || '';
+    const qcTgUser = r.qc_inspector_telegram_username || '';
 
     root.innerHTML = `
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -13907,7 +13962,7 @@ async function openUpdateRequisitionModal(reqId) {
                     ${formatRequisitionBomHtml(r.bom_items)}
                     <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60 mt-1">
                         <span>Requested by: <b>${r.requested_by_name}</b> | Urgency: <b class="text-rose-600">${r.urgency}</b></span>
-                        ${reqWa ? `<a href="${formatWhatsAppUrl(reqWa, `Hello, regarding requisition ${r.po_number}`)}" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-bold">💬 WhatsApp Requester</a>` : ''}
+                        <button type="button" onclick="sendTelegramPing({ chatId: '${reqTgChatId}', username: '${reqTgUser}', text: '📋 <b>Requisition Update:</b> PO ${r.po_number} — Please check portal.', title: 'Requisition Alert' })" class="text-sky-600 hover:text-sky-700 font-bold cursor-pointer">✈️ Telegram Requester</button>
                     </div>
                 </div>
 
@@ -13920,7 +13975,7 @@ async function openUpdateRequisitionModal(reqId) {
                         <div class="text-rose-950 font-medium whitespace-pre-line bg-white/70 p-2 rounded-xl border border-rose-100">${r.qc_notes || 'No QC defect notes recorded.'}</div>
                         <div class="flex items-center justify-between text-[11px] text-rose-700 pt-1">
                             <span>Inspected by: <b>${r.qc_inspector_name || 'QC Inspector'}</b></span>
-                            ${qcWa ? `<a href="${formatWhatsAppUrl(qcWa, `Hello QC, regarding PO ${r.po_number}`)}" target="_blank" class="text-emerald-700 hover:text-emerald-800 font-bold">💬 WhatsApp QC</a>` : ''}
+                            <button type="button" onclick="sendTelegramPing({ chatId: '${qcTgChatId}', username: '${qcTgUser}', text: '🔬 <b>QC Follow-up:</b> PO ${r.po_number} — Please review QC inspection.', title: 'QC Alert' })" class="text-sky-700 hover:text-sky-800 font-bold cursor-pointer">✈️ Telegram QC</button>
                         </div>
                     </div>
                 ` : ''}
@@ -14054,8 +14109,8 @@ async function openQcInspectionModal(reqId) {
     const root = document.getElementById('modals-root');
     if (!root) return;
 
-    const reqWa = r.requested_by_whatsapp || r.requested_by_phone;
-    const waChatLink = reqWa ? formatWhatsAppUrl(reqWa, `Hello Purchasing, this is QC regarding Raw Material Requisition for PO ${r.po_number}: `) : null;
+    const reqTgChatId = r.requested_by_telegram_chat_id || '';
+    const reqTgUser = r.requested_by_telegram_username || '';
 
     root.innerHTML = `
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -14077,7 +14132,7 @@ async function openQcInspectionModal(reqId) {
                     ${formatRequisitionBomHtml(r.bom_items)}
                     <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60 mt-1">
                         <span>Requester: <b>${r.requested_by_name}</b></span>
-                        ${waChatLink ? `<a href="${waChatLink}" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1">💬 WhatsApp Purchasing</a>` : ''}
+                        <button type="button" onclick="sendTelegramPing({ chatId: '${reqTgChatId}', username: '${reqTgUser}', text: '🔬 <b>QC Notice:</b> Regarding Raw Material Requisition for PO ${r.po_number}.', title: 'QC to Purchasing' })" class="text-sky-600 hover:text-sky-700 font-bold flex items-center gap-1 cursor-pointer">✈️ Telegram Purchasing</button>
                     </div>
                     ${r.supplier_details ? `<div class="text-[11px] text-slate-500">Supplier/Tracking: <b class="text-slate-700">${r.supplier_details}</b></div>` : ''}
                 </div>
@@ -14176,8 +14231,8 @@ async function openPurchasingResponseModal(reqId) {
     const root = document.getElementById('modals-root');
     if (!root) return;
 
-    const qcWa = r.qc_inspector_whatsapp || r.qc_inspector_phone;
-    const waChatLink = qcWa ? formatWhatsAppUrl(qcWa, `Hello QC Inspector, regarding declined requisition for PO ${r.po_number}: `) : null;
+    const qcTgChatId = r.qc_inspector_telegram_chat_id || '';
+    const qcTgUser = r.qc_inspector_telegram_username || '';
 
     root.innerHTML = `
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -14202,7 +14257,7 @@ async function openPurchasingResponseModal(reqId) {
                     <div class="text-rose-950 font-medium whitespace-pre-line bg-white/70 p-2.5 rounded-xl border border-rose-100">${r.qc_notes || 'Defective material reported by QC.'}</div>
                     <div class="flex items-center justify-between text-[11px] text-rose-700 pt-1">
                         <span>Inspector: <b>${r.qc_inspector_name || 'QC Inspector'}</b></span>
-                        ${waChatLink ? `<a href="${waChatLink}" target="_blank" class="text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1">💬 WhatsApp QC Inspector</a>` : ''}
+                        <button type="button" onclick="sendTelegramPing({ chatId: '${qcTgChatId}', username: '${qcTgUser}', text: '🛒 <b>Purchasing Follow-up:</b> Regarding declined requisition for PO ${r.po_number}.', title: 'Purchasing to QC' })" class="text-sky-700 hover:text-sky-800 font-bold flex items-center gap-1 cursor-pointer">✈️ Telegram QC Inspector</button>
                     </div>
                 </div>
 
@@ -14341,18 +14396,25 @@ async function openMyProfileModal() {
                         <input type="email" value="${u.email || ''}" disabled class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-100 text-slate-500 cursor-not-allowed">
                     </div>
 
-                    <div>
-                        <label class="block text-slate-700 mb-1 font-bold flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><span class="text-emerald-500 text-sm">💬</span> WhatsApp Number</span>
-                            <span class="text-[10px] text-slate-400">For direct WhatsApp alerts</span>
-                        </label>
-                        <input type="tel" id="my-profile-whatsapp" value="${u.whatsapp_number || ''}" placeholder="e.g., +639171234567 or 09171234567" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 transition font-medium">
+                    <div class="p-3 bg-sky-50/80 border border-sky-200 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sky-900 flex items-center gap-1.5"><span>✈️</span> Telegram Bot Reminders</span>
+                            <button type="button" onclick="window.NKB_Agents && window.NKB_Agents.openTelegramSettingsModal()" class="text-[10px] text-sky-700 hover:underline font-bold cursor-pointer">🤖 Auto-Detect Chat ID</button>
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">Telegram Chat ID</label>
+                            <input type="text" id="my-profile-tg-chat-id" value="${u.telegram_chat_id || ''}" placeholder="e.g., 123456789" class="w-full px-3.5 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-sky-900 mb-1 font-bold">Telegram @Username</label>
+                            <input type="text" id="my-profile-tg-username" value="${u.telegram_username || ''}" placeholder="e.g., @yourusername" class="w-full px-3.5 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 transition font-mono">
+                        </div>
                     </div>
 
                     <div>
                         <label class="block text-slate-700 mb-1 font-bold flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><span class="text-blue-500 text-sm">📞</span> Mobile / Contact Phone</span>
-                            <span class="text-[10px] text-slate-400">Voice / SMS</span>
+                            <span class="flex items-center gap-1.5"><span class="text-blue-500 text-sm">📞</span> Contact Phone (Optional)</span>
+                            <span class="text-[10px] text-slate-400">Directory reference</span>
                         </label>
                         <input type="tel" id="my-profile-phone" value="${u.phone || ''}" placeholder="e.g., +639171234567" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition font-medium">
                     </div>
@@ -14378,7 +14440,8 @@ async function openMyProfileModal() {
 async function submitMyProfile(e) {
     e.preventDefault();
     const name = document.getElementById('my-profile-name')?.value.trim();
-    const whatsapp_number = document.getElementById('my-profile-whatsapp')?.value.trim();
+    const telegram_chat_id = document.getElementById('my-profile-tg-chat-id')?.value.trim();
+    const telegram_username = document.getElementById('my-profile-tg-username')?.value.trim().replace(/^@/, '');
     const phone = document.getElementById('my-profile-phone')?.value.trim();
     const password = document.getElementById('my-profile-password')?.value;
 
@@ -14394,7 +14457,7 @@ async function submitMyProfile(e) {
     }
 
     try {
-        const payload = { name, whatsapp_number, phone };
+        const payload = { name, telegram_chat_id, telegram_username, phone };
         if (password) payload.password = password;
 
         const res = await NKB.api('/api/auth/profile', {
@@ -14406,7 +14469,8 @@ async function submitMyProfile(e) {
             NKB.showToast(res.message || 'Profile updated successfully!', 'success');
             if (NKB.user) {
                 NKB.user.name = res.user.name;
-                NKB.user.whatsapp_number = res.user.whatsapp_number;
+                NKB.user.telegram_chat_id = res.user.telegram_chat_id;
+                NKB.user.telegram_username = res.user.telegram_username;
                 NKB.user.phone = res.user.phone;
                 if (typeof NKB.updateHeaderProfile === 'function') {
                     NKB.updateHeaderProfile();
@@ -17810,6 +17874,7 @@ function renderSupervisorReminderBanner() {
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 self-end sm:self-center">
+                    <button type="button" onclick="sendOrderTelegramReminder('${po.id}', this)" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[11px] font-bold border border-sky-200 cursor-pointer" title="Send Telegram Reminder to Staff">✈️ Telegram</button>
                     <button type="button" onclick="openSOReminderModal('${po.id}')" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold border border-indigo-200 cursor-pointer">✏️ Adjust</button>
                     <button type="button" onclick="updateOrderProductionSchedule('${po.id}', { reminder_dismissed: 1 })" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold cursor-pointer">✓ Acknowledge</button>
                 </div>
@@ -17961,13 +18026,20 @@ function renderProductionSalesOrderBoard() {
                 const target = Number(it.target_quantity) || 0;
                 const del = Number(it.delivered_quantity != null ? it.delivered_quantity : (it.total_delivered || 0));
                 const isFullDel = del >= target && target > 0;
+                const pct = target > 0 ? Math.min(100, Math.round((del / target) * 100)) : (del > 0 ? 100 : 0);
+                const barColor = (isCompleted || isFullDel) ? 'bg-emerald-500' : (del > 0 ? 'bg-amber-500' : 'bg-slate-300');
                 return `
-                    <div class="flex items-center justify-between text-[11px] gap-2 py-0.5 border-b border-slate-100/80 last:border-b-0">
-                        <span class="font-bold text-slate-800 truncate text-[11px]" title="${it.product_name}">${it.product_name}</span>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <span class="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold ${isCompleted ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : (isFullDel ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (del > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600'))}">
-                                🚚 ${NKB.formatNumber(del)} / ${NKB.formatNumber(target)} pcs
-                            </span>
+                    <div class="py-1 border-b border-slate-100/80 last:border-b-0">
+                        <div class="flex items-center justify-between text-[11px] gap-2">
+                            <span class="font-bold text-slate-800 truncate text-[11px]" title="${it.product_name}">${it.product_name}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold ${isCompleted ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : (isFullDel ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (del > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600'))}">
+                                    🚚 ${NKB.formatNumber(del)} / ${NKB.formatNumber(target)} (${pct}%)
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                            <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                         </div>
                     </div>
                 `;
@@ -18343,10 +18415,13 @@ function openSOReminderModal(poId) {
                         <input type="text" id="so-rem-note" value="${initialNote.replace(/"/g, '&quot;')}" placeholder="e.g. Must finish compounding today before 4 PM client dispatch" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
                     </div>
 
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-200">
-                        ${po.reminder_at ? `
-                            <button type="button" onclick="clearSOReminder('${po.id}')" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold cursor-pointer">🗑️ Remove Reminder</button>
-                        ` : '<div></div>'}
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+                        <div class="flex items-center gap-1.5">
+                            ${po.reminder_at ? `
+                                <button type="button" onclick="clearSOReminder('${po.id}')" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl font-bold cursor-pointer">🗑️ Remove Reminder</button>
+                            ` : ''}
+                            <button type="button" onclick="sendOrderTelegramReminder('${po.id}', this)" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl font-bold cursor-pointer" title="Send Telegram Reminder to Staff">✈️ Send Telegram Reminder</button>
+                        </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="document.getElementById('modal-so-reminder').remove()" class="px-4 py-2 border border-slate-300 rounded-xl font-bold text-slate-700 cursor-pointer">Cancel</button>
                             <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold shadow-md cursor-pointer">⏰ Save Reminder</button>
@@ -18444,6 +18519,43 @@ window.openSOReminderModal = openSOReminderModal;
 window.applySOReminderPreset = applySOReminderPreset;
 window.submitSOReminderForm = submitSOReminderForm;
 window.clearSOReminder = clearSOReminder;
+
+async function sendOrderTelegramReminder(poId, btnEl) {
+    const origText = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '⏳ Sending...';
+    }
+    try {
+        const noteEl = document.getElementById('so-rem-note');
+        const customNote = noteEl ? noteEl.value.trim() : '';
+        const res = await NKB.api(`/api/orders/${poId}/send-telegram-reminder`, {
+            method: 'POST',
+            body: JSON.stringify(customNote ? { note: customNote } : {})
+        });
+        if (res && res.success) {
+            if (NKB.showToast) NKB.showToast(res.message || 'Telegram reminder sent!', 'success');
+            if (btnEl) btnEl.innerHTML = '✅ Sent!';
+        } else {
+            const errMsg = (res && res.error) || 'Failed to send Telegram reminder.';
+            if (NKB.showToast) NKB.showToast(errMsg, 'error');
+            else alert(errMsg);
+            if (btnEl) btnEl.innerHTML = origText;
+        }
+    } catch (err) {
+        console.error('Error sending Telegram reminder:', err);
+        if (NKB.showToast) NKB.showToast(err.message || 'Error sending Telegram reminder', 'error');
+        if (btnEl) btnEl.innerHTML = origText;
+    } finally {
+        if (btnEl) {
+            setTimeout(() => {
+                btnEl.disabled = false;
+                if (btnEl.innerHTML === '✅ Sent!') btnEl.innerHTML = origText;
+            }, 2000);
+        }
+    }
+}
+window.sendOrderTelegramReminder = sendOrderTelegramReminder;
 
 // =============================================================
 // WAREHOUSE INVENTORY (RAW MATERIALS) MODULE
@@ -19995,6 +20107,9 @@ function renderPOMonitorReceipts(orders) {
 
         const itemsRows = items.length > 0 ? items.map((it, itIdx) => {
             const qty = Number(it.target_quantity || it.quantity || 0);
+            const del = Number(it.delivered_quantity != null ? it.delivered_quantity : (it.total_delivered || 0));
+            const pct = qty > 0 ? Math.min(100, Math.round((del / qty) * 100)) : (del > 0 ? 100 : 0);
+            const barColor = (po.status === 'COMPLETED' || (del >= qty && qty > 0)) ? 'bg-emerald-500' : (del > 0 ? 'bg-amber-500' : 'bg-slate-300');
             const unit = it.unit || 'pcs';
             const size = it.size || it.size_ml || '-';
             const price = Number(it.unit_price || 0);
@@ -20009,6 +20124,15 @@ function renderPOMonitorReceipts(orders) {
                             <span class="bg-slate-100 px-1 py-0.2 rounded border border-slate-200">${it.sku || 'SKU'}</span>
                             ${it.formula_code ? `<span class="bg-indigo-50 text-indigo-700 px-1 py-0.2 rounded border border-indigo-200">FC: ${it.formula_code}</span>` : ''}
                             ${it.delivery_date ? `<span class="bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded border border-emerald-200 font-bold" title="Product Delivery Date">🚚 Due: ${NKB.formatDate(it.delivery_date)}</span>` : ''}
+                        </div>
+                        <div class="mt-1.5 max-w-[240px]">
+                            <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                                <span class="font-bold text-slate-600">Delivered: ${NKB.formatNumber(del)} / ${NKB.formatNumber(qty)}</span>
+                                <span class="font-black ${pct >= 100 ? 'text-emerald-700' : (del > 0 ? 'text-amber-700' : 'text-slate-500')}">${pct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
                         </div>
                     </td>
                     <td class="py-2.5 px-3 text-center align-top font-bold text-xs text-slate-700 whitespace-nowrap">${size}</td>
@@ -20033,6 +20157,9 @@ function renderPOMonitorReceipts(orders) {
         // Mobile-adapted itemized cards (< 640px)
         const mobileItemsList = items.length > 0 ? items.map((it, itIdx) => {
             const qty = Number(it.target_quantity || it.quantity || 0);
+            const del = Number(it.delivered_quantity != null ? it.delivered_quantity : (it.total_delivered || 0));
+            const pct = qty > 0 ? Math.min(100, Math.round((del / qty) * 100)) : (del > 0 ? 100 : 0);
+            const barColor = (po.status === 'COMPLETED' || (del >= qty && qty > 0)) ? 'bg-emerald-500' : (del > 0 ? 'bg-amber-500' : 'bg-slate-300');
             const unit = it.unit || 'pcs';
             const size = it.size || it.size_ml || '-';
             const price = Number(it.unit_price || 0);
@@ -20055,8 +20182,17 @@ function renderPOMonitorReceipts(orders) {
                             ${canViewPrices ? `<div class="text-[10px] font-mono text-slate-600 font-bold mt-0.5">@ ₱${price.toFixed(2)}</div>` : ''}
                         </div>
                     </div>
+                    <div class="mt-1.5 pt-1.5 border-t border-slate-200/70">
+                        <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+                            <span class="font-bold text-slate-600">Delivered: ${NKB.formatNumber(del)} / ${NKB.formatNumber(qty)} ${unit}</span>
+                            <span class="font-black ${pct >= 100 ? 'text-emerald-700' : (del > 0 ? 'text-amber-700' : 'text-slate-500')}">${pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
                     ${canViewPrices ? `
-                        <div class="pt-1.5 mt-1 border-t border-slate-200/80 flex justify-between items-center text-xs">
+                        <div class="pt-1.5 mt-1.5 border-t border-slate-200/80 flex justify-between items-center text-xs">
                             <span class="text-slate-500 font-bold text-[10px] uppercase">Line Subtotal:</span>
                             <span class="font-black font-mono text-slate-950 text-xs">₱${lineSubtotal.toFixed(2)}</span>
                         </div>

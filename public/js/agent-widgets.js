@@ -191,10 +191,10 @@
                 const urgencyStyle = urgencyColors[item.urgency] || 'bg-slate-100 text-slate-800 border-slate-200';
 
                 const targetContactText = item.recipient_name 
-                    ? `<div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 pt-0.5">
+                    ? `<div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 pt-0.5 flex-wrap">
                          <span class="text-xs">👤</span>
                          <span>${item.recipient_name} ${item.recipient_role ? `• <span class="text-slate-400 font-semibold">${item.recipient_role}</span>` : ''}</span>
-                         ${item.recipient_phone ? `<span class="font-mono text-[9px] bg-slate-200/70 text-slate-600 px-1.5 py-0.2 rounded font-bold">${item.recipient_phone}</span>` : ''}
+                         ${item.recipient_telegram ? `<span class="font-mono text-[9px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">✈️ ${String(item.recipient_telegram).startsWith('@') || /^-?\d+$/.test(String(item.recipient_telegram)) ? item.recipient_telegram : '@' + item.recipient_telegram}</span>` : ''}
                        </div>`
                     : '';
 
@@ -212,24 +212,16 @@
                         <p class="text-[11px] text-slate-600 leading-relaxed">${item.description}</p>
                         ${targetContactText}
                         
-                        <!-- Instant Notification Channels & Task Link -->
+                        <!-- Instant Telegram Bot Notification & Task Link -->
                         <div class="pt-1.5 border-t border-slate-200/60 flex items-center justify-between gap-1.5 flex-wrap">
                             <div class="flex items-center gap-1">
-                                <!-- WhatsApp Action -->
+                                <!-- Direct Telegram Bot Action -->
                                 <button type="button" 
-                                        onclick="window.NKB_Agents.sendActionWhatsApp('${item.id}')" 
-                                        title="Send Action Required notice via WhatsApp" 
-                                        class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold shadow-xs flex items-center gap-1 transition cursor-pointer">
-                                    <span>💬</span>
-                                    <span>WhatsApp</span>
-                                </button>
-                                <!-- SMS Action -->
-                                <button type="button" 
-                                        onclick="window.NKB_Agents.sendActionSMS('${item.id}')" 
-                                        title="Send Action Required notice via SMS" 
+                                        onclick="window.NKB_Agents.sendActionTelegram('${item.id}')" 
+                                        title="Send Action Required reminder directly via Telegram Bot (@NKBManufbot)" 
                                         class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-[10px] font-bold shadow-xs flex items-center gap-1 transition cursor-pointer">
-                                    <span>📱</span>
-                                    <span>SMS</span>
+                                    <span>✈️</span>
+                                    <span>Send Telegram</span>
                                 </button>
                                 <!-- Copy Alert Action -->
                                 <button type="button" 
@@ -248,13 +240,11 @@
                             </button>
                         </div>
 
-                        <!-- Admin CC: every notification is also sent to Admin -->
+                        <!-- Admin CC: copy sent via Telegram Bot -->
                         <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                            <span class="text-slate-500 font-semibold">👑 CC Admin${item.admin_name ? `: <span class="text-slate-700">${item.admin_name}</span>` : ''}${item.admin_phone ? ` <span class="font-mono text-[9px] bg-amber-100 text-amber-800 px-1.5 rounded font-bold">${item.admin_phone}</span>` : ' <span class="text-rose-500">(no number set)</span>'}</span>
-                            <button type="button" onclick="window.NKB_Agents.sendAdminWhatsApp('${item.id}')" title="Send a copy of this notice to Admin via WhatsApp"
-                                    class="px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 rounded-lg font-bold transition cursor-pointer">💬 WA</button>
-                            <button type="button" onclick="window.NKB_Agents.sendAdminSMS('${item.id}')" title="Send a copy of this notice to Admin via SMS"
-                                    class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 rounded-lg font-bold transition cursor-pointer">📱 SMS</button>
+                            <span class="text-slate-500 font-semibold">👑 CC Admin${item.admin_name ? `: <span class="text-slate-700">${item.admin_name}</span>` : ''}${item.admin_telegram ? ` <span class="font-mono text-[9px] bg-sky-100 text-sky-800 px-1.5 rounded font-bold">✈️ ${item.admin_telegram}</span>` : ''}</span>
+                            <button type="button" onclick="window.NKB_Agents.sendAdminTelegram('${item.id}')" title="Send a copy directly to Admin via Telegram Bot"
+                                    class="px-2 py-0.5 bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 rounded-lg font-bold transition cursor-pointer">✈️ CC Admin</button>
                         </div>
                     </div>
                 `;
@@ -262,92 +252,65 @@
         }
     }
 
-    async function sendActionWhatsApp(itemId) {
+    async function sendActionTelegram(itemId) {
         const item = (pendingData.items || []).find(i => i.id === itemId);
         if (!item) return;
 
-        try {
-            fetchApi('/api/notifications/log-action-alert', {
-                method: 'POST',
-                body: JSON.stringify({
-                    notification_id: item.id,
-                    channel: 'WHATSAPP',
-                    recipient_phone: item.recipient_phone,
-                    title: item.title
-                })
-            });
-        } catch (_) {}
+        const text = item.telegram_message || `📌 <b>${item.title}</b>\n${item.description}`;
+        if (window.NKB && window.NKB.showToast) {
+            window.NKB.showToast('✈️ Sending reminder via Telegram Bot...', 'info');
+        }
 
-        if (item.whatsapp_url) {
-            window.open(item.whatsapp_url, '_blank');
+        const res = await fetchApi('/api/notifications/send-telegram', {
+            method: 'POST',
+            body: JSON.stringify({
+                chat_id: item.recipient_telegram_chat_id || undefined,
+                text,
+                notification_id: item.id,
+                title: item.title
+            })
+        });
+
+        if (res && res.telegramSent) {
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast('✈️ Telegram Bot reminder sent!', 'success');
+            }
         } else {
-            const raw = item.whatsapp_message || `${item.title}\n${item.description}`;
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(raw)}`, '_blank');
-        }
-        if (window.NKB && window.NKB.showToast) {
-            window.NKB.showToast('💬 WhatsApp action alert opened!', 'info');
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast((res && res.message) || 'Telegram Chat ID not configured yet.', 'warning');
+            }
+            if (res && res.needsChatId) {
+                openTelegramSettingsModal();
+            }
         }
     }
 
-    async function sendActionSMS(itemId) {
+    async function sendAdminTelegram(itemId) {
         const item = (pendingData.items || []).find(i => i.id === itemId);
         if (!item) return;
 
-        try {
-            fetchApi('/api/notifications/log-action-alert', {
-                method: 'POST',
-                body: JSON.stringify({
-                    notification_id: item.id,
-                    channel: 'SMS',
-                    recipient_phone: item.recipient_phone,
-                    title: item.title
-                })
-            });
-        } catch (_) {}
+        const text = item.admin_telegram_message || item.telegram_message || `👑 <b>ADMIN COPY: ${item.title}</b>\n${item.description}`;
+        const res = await fetchApi('/api/notifications/send-telegram', {
+            method: 'POST',
+            body: JSON.stringify({
+                chat_id: item.admin_telegram_chat_id || undefined,
+                text,
+                notification_id: item.id,
+                title: `ADMIN_CC: ${item.title}`
+            })
+        });
 
-        if (item.sms_url) {
-            window.location.href = item.sms_url;
+        if (res && res.telegramSent) {
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast('👑 Admin copy sent via Telegram Bot!', 'success');
+            }
         } else {
-            const raw = item.sms_message || `${item.title}: ${item.description}`;
-            window.location.href = `sms:?body=${encodeURIComponent(raw)}`;
-        }
-        if (window.NKB && window.NKB.showToast) {
-            window.NKB.showToast('📱 SMS messenger launched!', 'info');
-        }
-    }
-
-    function logAdminCopy(item, channel) {
-        try {
-            fetchApi('/api/notifications/log-action-alert', {
-                method: 'POST',
-                body: JSON.stringify({
-                    notification_id: item.id,
-                    channel: `ADMIN_${channel}`,
-                    recipient_phone: item.admin_phone,
-                    title: item.title
-                })
-            });
-        } catch (_) {}
-    }
-
-    function sendAdminWhatsApp(itemId) {
-        const item = (pendingData.items || []).find(i => i.id === itemId);
-        if (!item) return;
-        logAdminCopy(item, 'WHATSAPP');
-        const url = item.admin_whatsapp_url || `https://api.whatsapp.com/send?text=${encodeURIComponent(item.admin_whatsapp_message || item.whatsapp_message || item.title)}`;
-        window.open(url, '_blank');
-        if (window.NKB && window.NKB.showToast) {
-            window.NKB.showToast(item.admin_phone ? '👑 Admin copy opened in WhatsApp!' : '👑 No Admin number set — choose a contact in WhatsApp.', 'info');
-        }
-    }
-
-    function sendAdminSMS(itemId) {
-        const item = (pendingData.items || []).find(i => i.id === itemId);
-        if (!item) return;
-        logAdminCopy(item, 'SMS');
-        window.location.href = item.admin_sms_url || `sms:?body=${encodeURIComponent(item.admin_sms_message || item.sms_message || item.title)}`;
-        if (window.NKB && window.NKB.showToast) {
-            window.NKB.showToast('👑 Admin SMS copy launched!', 'info');
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast((res && res.message) || 'Admin Telegram Chat ID not configured yet.', 'warning');
+            }
+            if (res && res.needsChatId) {
+                openTelegramSettingsModal();
+            }
         }
     }
 
@@ -355,7 +318,7 @@
         const item = (pendingData.items || []).find(i => i.id === itemId);
         if (!item) return;
 
-        const textToCopy = item.whatsapp_message || item.description || item.title;
+        const textToCopy = (item.telegram_message || item.description || item.title).replace(/<[^>]+>/g, '');
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(textToCopy).then(() => {
                 if (window.NKB && window.NKB.showToast) {
@@ -385,36 +348,179 @@
         document.body.removeChild(ta);
     }
 
-    function shareAllPendingActionsWhatsApp() {
+    async function sendAllPendingActionsTelegram() {
         const items = pendingData.items || [];
         if (items.length === 0) {
             if (window.NKB && window.NKB.showToast) {
-                window.NKB.showToast('No pending actions to share.', 'info');
+                window.NKB.showToast('No pending actions to send.', 'info');
             }
             return;
         }
 
         const dateStr = new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        let text = `📋 *NKB ACTION REQUIRED SUMMARY (${items.length} Tasks)*\n📅 As of: ${dateStr}\n\n`;
+        let text = `📋 <b>NKB ACTION REQUIRED SUMMARY (${items.length} Tasks)</b>\n📅 As of: ${dateStr}\n\n`;
 
-        items.forEach((it, idx) => {
+        items.slice(0, 15).forEach((it, idx) => {
             const urgencyMarker = it.urgency === 'CRITICAL' ? '🚨' : (it.urgency === 'HIGH' ? '⚠️' : '📌');
-            text += `${idx + 1}. ${urgencyMarker} *[${it.urgency}] ${it.title}*\n`;
-            if (it.recipient_name) text += `   👤 Assignee: ${it.recipient_name} ${it.recipient_phone ? `(${it.recipient_phone})` : ''}\n`;
+            text += `${idx + 1}. ${urgencyMarker} <b>[${it.urgency}] ${it.title}</b>\n`;
+            if (it.recipient_name) text += `   👤 Assignee: ${it.recipient_name}\n`;
             text += `   📝 ${it.description.substring(0, 110)}${it.description.length > 110 ? '...' : ''}\n\n`;
         });
+        if (items.length > 15) {
+            text += `...and ${items.length - 15} more task(s).\n\n`;
+        }
+        text += `👉 <b>Portal Link:</b> http://my.nkbmanufacturing.com/admin.html`;
 
-        text += `👉 *Portal Link:*\nhttp://my.nkbmanufacturing.com/admin.html\n\nPlease complete assigned actions promptly.`;
+        const adminChatId = (pendingData.admin_contact && pendingData.admin_contact.telegram_chat_id) || undefined;
+        const res = await fetchApi('/api/notifications/send-telegram-briefing', {
+            method: 'POST',
+            body: JSON.stringify({
+                chat_id: adminChatId,
+                text,
+                items_count: items.length
+            })
+        });
 
-        const adminPhoneRaw = (pendingData.admin_contact && pendingData.admin_contact.phone) || '';
-        let adminDigits = String(adminPhoneRaw).replace(/\D/g, '');
-        if (adminDigits.startsWith('0')) adminDigits = '63' + adminDigits.slice(1);
-        const briefingUrl = adminDigits
-            ? `https://wa.me/${adminDigits}?text=${encodeURIComponent(text)}`
-            : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-        window.open(briefingUrl, '_blank');
-        if (window.NKB && window.NKB.showToast) {
-            window.NKB.showToast('💬 Opened WhatsApp briefing with all tasks!', 'success');
+        if (res && res.telegramSent) {
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast('✈️ Telegram Briefing sent directly via Bot!', 'success');
+            }
+        } else {
+            if (window.NKB && window.NKB.showToast) {
+                window.NKB.showToast((res && res.message) || 'Configure a Telegram Chat ID to send briefings.', 'warning');
+            }
+            if (res && res.needsChatId) {
+                openTelegramSettingsModal();
+            }
+        }
+    }
+
+    async function openTelegramSettingsModal() {
+        const existing = document.getElementById('modal-telegram-bot-settings');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'modal-telegram-bot-settings';
+        modal.className = 'fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[100000] flex items-center justify-center p-4';
+        modal.innerHTML = `
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-xs">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-lg">✈️</div>
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">Telegram Bot Reminder Settings</h3>
+                            <p class="text-[11px] text-slate-500">Direct automated reminders & dispatch alerts</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="document.getElementById('modal-telegram-bot-settings').remove()" class="text-slate-400 hover:text-slate-600 font-bold text-lg cursor-pointer">✕</button>
+                </div>
+                <div id="tg-settings-body" class="space-y-3 text-center py-4 text-slate-500 font-bold">⏳ Loading bot status...</div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        const settingsRes = await fetchApi('/api/notifications/telegram-settings');
+        const bodyEl = document.getElementById('tg-settings-body');
+        if (!bodyEl) return;
+
+        const botUser = (settingsRes && settingsRes.botUsername) || 'NKBManufbot';
+        const isOk = settingsRes && settingsRes.connectionTest && settingsRes.connectionTest.success;
+        const botName = (settingsRes && settingsRes.connectionTest && settingsRes.connectionTest.bot && settingsRes.connectionTest.bot.first_name) || 'NKB Bot';
+        const currentDefaultChat = (settingsRes && settingsRes.defaultChatId) || '';
+
+        bodyEl.className = 'space-y-3.5 text-left';
+        bodyEl.innerHTML = `
+            <div class="p-3 rounded-2xl border ${isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} flex items-center justify-between gap-2">
+                <div>
+                    <div class="font-black text-xs">${isOk ? `✅ Connected: ${botName} (@${botUser})` : '⚠️ Bot Not Connected'}</div>
+                    <div class="text-[10px] opacity-80">Token: ${(settingsRes && settingsRes.botTokenMasked) || 'Not set'}</div>
+                </div>
+                <a href="https://t.me/${botUser}?start=connect" target="_blank" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold text-[11px] shrink-0">Open @${botUser}</a>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div class="font-bold text-slate-800">Step 1: Message <a href="https://t.me/${botUser}?start=connect" target="_blank" class="text-sky-600 underline">@${botUser}</a> (or add it to your team group) and send <code>/start</code>.</div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-600">Step 2: Click Detect to grab your Chat ID automatically:</span>
+                    <button type="button" id="btn-tg-detect-chats" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-[11px] cursor-pointer shrink-0">🔍 Detect Chat IDs</button>
+                </div>
+                <div id="tg-detected-chats-list" class="space-y-1.5"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block font-bold text-slate-700">Default System / Admin Group Chat ID</label>
+                <div class="flex gap-2">
+                    <input type="text" id="tg-default-chat-input" value="${currentDefaultChat}" placeholder="e.g. 123456789 or -1001234567890" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs bg-slate-50 focus:bg-white">
+                    <button type="button" id="btn-tg-save-default" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold cursor-pointer">Save & Test</button>
+                </div>
+                <p class="text-[10px] text-slate-400">Used automatically for SO reminders, action alerts, and dispatches whenever a recipient has no individual Chat ID.</p>
+            </div>
+        `;
+
+        const detectBtn = document.getElementById('btn-tg-detect-chats');
+        if (detectBtn) {
+            detectBtn.onclick = async () => {
+                detectBtn.disabled = true;
+                detectBtn.innerText = 'Checking...';
+                const upd = await fetchApi('/api/notifications/telegram-updates');
+                detectBtn.disabled = false;
+                detectBtn.innerText = '🔍 Detect Chat IDs';
+                const listEl = document.getElementById('tg-detected-chats-list');
+                if (!listEl) return;
+                if (upd && upd.success && upd.chats && upd.chats.length > 0) {
+                    listEl.innerHTML = upd.chats.map(c => `
+                        <div class="flex items-center justify-between p-2 bg-white rounded-xl border border-slate-200 text-[11px]">
+                            <div>
+                                <div class="font-bold text-slate-900">${c.title} ${c.username ? `<span class="text-sky-600 font-mono">(@${c.username})</span>` : ''}</div>
+                                <div class="text-[10px] text-slate-500 font-mono">Chat ID: <b>${c.chatId}</b> · ${c.type}</div>
+                            </div>
+                            <button type="button" data-chat-id="${c.chatId}" data-username="${c.username || ''}" class="btn-use-tg-chat px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg font-bold text-[10px] cursor-pointer">Use This</button>
+                        </div>
+                    `).join('');
+                    listEl.querySelectorAll('.btn-use-tg-chat').forEach(b => {
+                        b.onclick = () => {
+                            const inp = document.getElementById('tg-default-chat-input');
+                            if (inp) inp.value = b.getAttribute('data-chat-id') || '';
+                        };
+                    });
+                } else {
+                    listEl.innerHTML = `<div class="p-2 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800">No recent messages found. Send <b>/start</b> to <a href="https://t.me/${botUser}?start=connect" target="_blank" class="underline font-bold">@${botUser}</a> on Telegram, then click Detect again.</div>`;
+                }
+            };
+        }
+
+        const saveBtn = document.getElementById('btn-tg-save-default');
+        if (saveBtn) {
+            saveBtn.onclick = async () => {
+                const chatIdVal = (document.getElementById('tg-default-chat-input')?.value || '').trim();
+                saveBtn.disabled = true;
+                saveBtn.innerText = 'Saving...';
+                await fetchApi('/api/notifications/telegram-settings', {
+                    method: 'POST',
+                    body: JSON.stringify({ default_chat_id: chatIdVal })
+                });
+                if (chatIdVal) {
+                    const testSend = await fetchApi('/api/notifications/send-telegram', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            chat_id: chatIdVal,
+                            text: '✅ <b>NKB Manufacturing System</b> connected to your Telegram Bot (@' + botUser + ')!'
+                        })
+                    });
+                    if (testSend && testSend.telegramSent) {
+                        if (window.NKB && window.NKB.showToast) window.NKB.showToast('✈️ Saved & test message delivered to Telegram!', 'success');
+                        modal.remove();
+                        refreshPendingNotifications();
+                        return;
+                    } else {
+                        if (window.NKB && window.NKB.showToast) window.NKB.showToast((testSend && testSend.message) || 'Saved, but test message failed.', 'warning');
+                    }
+                } else {
+                    if (window.NKB && window.NKB.showToast) window.NKB.showToast('Telegram settings saved.', 'success');
+                }
+                saveBtn.disabled = false;
+                saveBtn.innerText = 'Save & Test';
+            };
         }
     }
 
@@ -1093,12 +1199,16 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <button type="button" 
-                                onclick="window.NKB_Agents.shareAllPendingActionsWhatsApp()" 
-                                title="Share all pending actions via WhatsApp"
-                                class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold flex items-center gap-1 transition cursor-pointer">
-                            <span>💬</span>
+                                onclick="window.NKB_Agents.sendAllPendingActionsTelegram()" 
+                                title="Send all pending actions directly via Telegram Bot"
+                                class="px-2 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-[10px] font-bold flex items-center gap-1 transition cursor-pointer">
+                            <span>✈️</span>
                             <span>Briefing</span>
                         </button>
+                        <button type="button" 
+                                onclick="window.NKB_Agents.openTelegramSettingsModal()" 
+                                title="Telegram Bot Settings & Chat ID Setup"
+                                class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-sky-300 flex items-center justify-center text-xs transition cursor-pointer">🤖</button>
                         <span id="agent-bell-count-pill" class="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-black">
                             0 Actions
                         </span>
@@ -1149,12 +1259,11 @@
         toggleBellFlyout,
         toggleChatFlyout,
         executePendingAction,
-        sendActionWhatsApp,
-        sendAdminWhatsApp,
-        sendAdminSMS,
-        sendActionSMS,
+        sendActionTelegram,
+        sendAdminTelegram,
         copyActionAlert,
-        shareAllPendingActionsWhatsApp,
+        sendAllPendingActionsTelegram,
+        openTelegramSettingsModal,
         openDockedChat,
         closeDockedChat,
         closeTopDockedChat,

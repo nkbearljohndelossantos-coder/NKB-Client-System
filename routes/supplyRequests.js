@@ -17,9 +17,13 @@ function getEnrichedSupplyRequest(id) {
                u.email as requested_by_email,
                u.phone as requested_by_phone,
                u.whatsapp_number as requested_by_whatsapp,
+               u.telegram_chat_id as requested_by_telegram_chat_id,
+               u.telegram_username as requested_by_telegram_username,
                qcu.name as qc_inspector_name,
                qcu.phone as qc_inspector_phone,
                qcu.whatsapp_number as qc_inspector_whatsapp,
+               qcu.telegram_chat_id as qc_inspector_telegram_chat_id,
+               qcu.telegram_username as qc_inspector_telegram_username,
                rec_u.name as received_by_name
         FROM supply_requests sr
         LEFT JOIN purchase_orders po ON sr.po_id = po.id
@@ -153,9 +157,13 @@ router.get('/', authenticateToken, requireRoles(ROLES.SUPER_ADMIN, ROLES.IT_ADMI
                    u.email as requested_by_email,
                    u.phone as requested_by_phone,
                    u.whatsapp_number as requested_by_whatsapp,
+                   u.telegram_chat_id as requested_by_telegram_chat_id,
+                   u.telegram_username as requested_by_telegram_username,
                    qcu.name as qc_inspector_name,
                    qcu.phone as qc_inspector_phone,
-                   qcu.whatsapp_number as qc_inspector_whatsapp
+                   qcu.whatsapp_number as qc_inspector_whatsapp,
+                   qcu.telegram_chat_id as qc_inspector_telegram_chat_id,
+                   qcu.telegram_username as qc_inspector_telegram_username
             FROM supply_requests sr
             LEFT JOIN purchase_orders po ON sr.po_id = po.id
             LEFT JOIN clients c ON po.client_id = c.id

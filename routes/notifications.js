@@ -2,11 +2,12 @@ const express = require('express');
 const router = express.Router();
 const db = require('../database/db');
 const { authenticateToken, normalizeRole, ROLES } = require('../middleware/auth');
-const { cleanPhoneNumber, getWhatsAppUrl, getSmsUrl } = require('../services/dispatchNotificationService');
+const { cleanPhoneNumber, getTelegramUrl } = require('../services/dispatchNotificationService');
+const { sendTelegramMessage } = require('../services/telegramService');
 const { logAudit } = require('../services/auditService');
 
 /**
- * Format structured Action Required WhatsApp alert message
+ * Format structured Action Required Telegram alert message
  */
 function generateActionAlertMessage({ title, urgency, description, reference, targetTab, recipientName, roleLabel, poNumber }) {
     const baseUrl = 'http://my.nkbmanufacturing.com';
@@ -18,35 +19,26 @@ function generateActionAlertMessage({ title, urgency, description, reference, ta
 
     const urgencyEmoji = urgency === 'CRITICAL' ? '🚨' : (urgency === 'HIGH' ? '⚠️' : '📌');
 
-    let msg = `${urgencyEmoji} *NKB ACTION REQUIRED*
+    let msg = `${urgencyEmoji} <b>NKB ACTION REQUIRED</b>
 
-📌 *Task:* ${title}
-⚠️ *Urgency:* ${urgency}`;
+📌 <b>Task:</b> ${title}
+⚠️ <b>Urgency:</b> ${urgency}`;
 
     if (reference) {
-        msg += `\n📋 *Reference:* ${reference}`;
+        msg += `\n📋 <b>Reference:</b> ${reference}`;
     }
     if (recipientName) {
-        msg += `\n👤 *Target Assignee:* ${recipientName}${roleLabel ? ` (${roleLabel})` : ''}`;
+        msg += `\n👤 <b>Target Assignee:</b> ${recipientName}${roleLabel ? ` (${roleLabel})` : ''}`;
     }
-    msg += `\n\n📝 *Action Details:*\n${description}`;
-    msg += `\n\n👉 *Take Action in Portal:*\n${link}`;
+    msg += `\n\n📝 <b>Action Details:</b>\n${description}`;
+    msg += `\n\n👉 <b>Take Action in Portal:</b>\n${link}`;
     msg += `\n\nPlease review and take action promptly.`;
 
     return msg;
 }
 
 /**
- * Format concise Action Required SMS message
- */
-function generateActionSmsMessage({ title, urgency, description, reference }) {
-    const refText = reference ? ` [${reference}]` : '';
-    const cleanDesc = description ? description.replace(/[\n\r]+/g, ' ').substring(0, 90) : '';
-    return `NKB ACTION REQUIRED (${urgency}): ${title}${refText}. ${cleanDesc}. http://my.nkbmanufacturing.com`;
-}
-
-/**
- * Helper to construct an action item with WhatsApp and SMS attributes
+ * Helper to construct an action item with Telegram attributes
  */
 function createActionItem({
     id,
@@ -58,11 +50,11 @@ function createActionItem({
     target = {},
     recipient_name = null,
     recipient_phone = null,
+    recipient_telegram = null,
+    recipient_telegram_chat_id = null,
     recipient_role = null
 }) {
-    const phone = recipient_phone || '';
-    const cleaned = cleanPhoneNumber(phone);
-    const whatsappMsg = generateActionAlertMessage({
+    const tgMsg = generateActionAlertMessage({
         title,
         urgency,
         description,
@@ -72,12 +64,9 @@ function createActionItem({
         roleLabel: recipient_role,
         poNumber: target?.poNumber
     });
-    const smsMsg = generateActionSmsMessage({
-        title,
-        urgency,
-        description,
-        reference: target?.poNumber || target?.drNumber || target?.batchNumber || ''
-    });
+
+    const tgTarget = recipient_telegram || recipient_telegram_chat_id || '';
+    const telegramUrl = getTelegramUrl(tgTarget, tgMsg);
 
     return {
         id,
@@ -87,12 +76,11 @@ function createActionItem({
         urgency,
         icon,
         recipient_name: recipient_name || null,
-        recipient_phone: phone || null,
+        recipient_telegram: recipient_telegram || null,
+        recipient_telegram_chat_id: recipient_telegram_chat_id || null,
         recipient_role: recipient_role || null,
-        whatsapp_message: whatsappMsg,
-        sms_message: smsMsg,
-        whatsapp_url: getWhatsAppUrl(cleaned, whatsappMsg),
-        sms_url: getSmsUrl(cleaned, smsMsg),
+        telegram_message: tgMsg,
+        telegram_url: telegramUrl,
         target
     };
 }
@@ -101,20 +89,20 @@ const ADMIN_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.IT_ADMIN];
 
 /**
  * Resolve the primary Admin contact who receives a copy of every notification.
- * Preference: SUPER_ADMIN -> ADMIN -> IT_ADMIN, favouring accounts with a registered WhatsApp/phone.
+ * Preference: SUPER_ADMIN -> ADMIN -> IT_ADMIN, favouring accounts with a registered Telegram Chat ID / username.
  */
 function resolveAdminContact() {
     try {
         const rows = db.prepare(`
-            SELECT id, role, name, phone, whatsapp_number, email
+            SELECT id, role, name, phone, telegram_chat_id, telegram_username, email
             FROM users
             WHERE is_active = 1 AND role IN ('SUPER_ADMIN', 'ADMIN', 'IT_ADMIN')
             ORDER BY created_at ASC
         `).all();
         const rank = (r) => ADMIN_ROLES.indexOf(r.role);
         rows.sort((a, b) => {
-            const aHas = (a.whatsapp_number || a.phone) ? 0 : 1;
-            const bHas = (b.whatsapp_number || b.phone) ? 0 : 1;
+            const aHas = (a.telegram_chat_id || a.telegram_username) ? 0 : 1;
+            const bHas = (b.telegram_chat_id || b.telegram_username) ? 0 : 1;
             return aHas - bHas || rank(a) - rank(b);
         });
         const a = rows[0];
@@ -123,7 +111,8 @@ function resolveAdminContact() {
             id: a.id,
             name: a.name || 'System Admin',
             role: a.role,
-            phone: a.whatsapp_number || a.phone || null
+            telegram: a.telegram_username || a.telegram_chat_id || null,
+            telegram_chat_id: a.telegram_chat_id || null
         };
     } catch (_) {
         return null;
@@ -131,19 +120,17 @@ function resolveAdminContact() {
 }
 
 /**
- * Attach an Admin copy (CC) of the WhatsApp / SMS alert to an action item.
+ * Attach an Admin copy (CC) of the alert to an action item.
  */
 function attachAdminCopy(item, admin) {
-    const adminPhone = admin?.phone || '';
-    const cleaned = cleanPhoneNumber(adminPhone);
-    const adminWhatsapp = `👑 *ADMIN COPY*\n\n${item.whatsapp_message}`;
-    const adminSms = `[ADMIN COPY] ${item.sms_message}`;
+    const adminTg = admin?.telegram || admin?.telegram_chat_id || '';
+    const adminTelegramMsg = `👑 <b>ADMIN COPY</b>\n\n${item.telegram_message}`;
+    const adminTgUrl = getTelegramUrl(adminTg, adminTelegramMsg);
     item.admin_name = admin?.name || 'System Admin';
-    item.admin_phone = adminPhone || null;
-    item.admin_whatsapp_message = adminWhatsapp;
-    item.admin_sms_message = adminSms;
-    item.admin_whatsapp_url = getWhatsAppUrl(cleaned, adminWhatsapp);
-    item.admin_sms_url = getSmsUrl(cleaned, adminSms);
+    item.admin_telegram = adminTg || null;
+    item.admin_telegram_chat_id = admin?.telegram_chat_id || null;
+    item.admin_telegram_message = adminTelegramMsg;
+    item.admin_telegram_url = adminTgUrl;
     return item;
 }
 
@@ -158,11 +145,11 @@ router.get('/pending', authenticateToken, (req, res) => {
         const clientId = user.client_id;
         const items = [];
 
-        // Lookup active staff directory for role-to-phone mappings
+        // Lookup active staff directory for role-to-Telegram mappings
         const staffDirectory = {};
         try {
             const rows = db.prepare(`
-                SELECT role, name, phone, whatsapp_number, email
+                SELECT role, name, phone, telegram_chat_id, telegram_username, email
                 FROM users
                 WHERE is_active = 1
                 ORDER BY created_at ASC
@@ -174,16 +161,23 @@ router.get('/pending', authenticateToken, (req, res) => {
             }
         } catch (_) {}
 
+        const staffTg = (rKey) => ({
+            tg: staffDirectory[rKey]?.telegram_username || staffDirectory[rKey]?.telegram_chat_id || null,
+            chatId: staffDirectory[rKey]?.telegram_chat_id || null
+        });
+
         // 1. POs pending Administrative / Executive Approval
         if (role === ROLES.SUPER_ADMIN || role === ROLES.IT_ADMIN || role === ROLES.ADMIN || role === ROLES.CEO) {
             const pendingApprovalPOs = db.prepare(`
-                SELECT po.id, po.po_number, po.grand_total as total_amount, c.company_name, c.phone as client_phone, c.contact_person
+                SELECT po.id, po.po_number, po.grand_total as total_amount, c.company_name, c.contact_person,
+                       c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                 FROM purchase_orders po
                 JOIN clients c ON po.client_id = c.id
                 WHERE po.status = 'PENDING_APPROVAL'
                 ORDER BY po.created_at DESC
             `).all();
 
+            const admTg = staffTg(ROLES.SUPER_ADMIN);
             for (const po of pendingApprovalPOs) {
                 items.push(createActionItem({
                     id: `po-appr-${po.id}`,
@@ -193,7 +187,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '📝',
                     recipient_name: po.contact_person || po.company_name,
-                    recipient_phone: po.client_phone || staffDirectory[ROLES.SUPER_ADMIN]?.whatsapp_number || staffDirectory[ROLES.SUPER_ADMIN]?.phone,
+                    recipient_telegram: po.client_tg_username || po.client_tg_chat_id || admTg.tg,
+                    recipient_telegram_chat_id: po.client_tg_chat_id || admTg.chatId,
                     recipient_role: 'Client / Executive Admin',
                     target: {
                         tab: 'orders',
@@ -215,6 +210,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                     LIMIT 5
                 `).all();
 
+                const itTg = staffTg(ROLES.IT_ADMIN);
                 for (const inq of pendingInquiries) {
                     items.push(createActionItem({
                         id: `inq-${inq.id}`,
@@ -224,7 +220,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                         urgency: 'HIGH',
                         icon: '💬',
                         recipient_name: inq.name,
-                        recipient_phone: staffDirectory[ROLES.IT_ADMIN]?.whatsapp_number || staffDirectory[ROLES.IT_ADMIN]?.phone,
+                        recipient_telegram: itTg.tg,
+                        recipient_telegram_chat_id: itTg.chatId,
                         recipient_role: 'IT Support Admin',
                         target: {
                             tab: 'chat',
@@ -241,7 +238,8 @@ router.get('/pending', authenticateToken, (req, res) => {
         // 2. Orders pending Accounting Confirmation (Downpayment / Credit terms check)
         if (role === ROLES.SUPER_ADMIN || role === ROLES.IT_ADMIN || role === ROLES.ADMIN || role === ROLES.ACCOUNTING) {
             const pendingAccPOs = db.prepare(`
-                SELECT po.id, po.po_number, po.grand_total as total_amount, c.company_name, c.phone as client_phone
+                SELECT po.id, po.po_number, po.grand_total as total_amount, c.company_name,
+                       c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                 FROM purchase_orders po
                 JOIN clients c ON po.client_id = c.id
                 WHERE po.status IN ('APPROVED', 'PENDING_APPROVAL')
@@ -249,6 +247,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 ORDER BY po.created_at DESC
             `).all();
 
+            const accTg = staffTg(ROLES.ACCOUNTING);
             for (const po of pendingAccPOs) {
                 items.push(createActionItem({
                     id: `po-acc-${po.id}`,
@@ -258,7 +257,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '💰',
                     recipient_name: staffDirectory[ROLES.ACCOUNTING]?.name || 'Senior Accountant',
-                    recipient_phone: staffDirectory[ROLES.ACCOUNTING]?.whatsapp_number || staffDirectory[ROLES.ACCOUNTING]?.phone || po.client_phone,
+                    recipient_telegram: accTg.tg || po.client_tg_username || po.client_tg_chat_id,
+                    recipient_telegram_chat_id: accTg.chatId || po.client_tg_chat_id,
                     recipient_role: 'Accounting Officer',
                     target: {
                         tab: 'orders',
@@ -282,6 +282,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 ORDER BY po.created_at DESC
             `).all();
 
+            const invTg = staffTg(ROLES.INVENTORY);
             for (const po of pendingInvPOs) {
                 items.push(createActionItem({
                     id: `po-inv-${po.id}`,
@@ -291,7 +292,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '📦',
                     recipient_name: staffDirectory[ROLES.INVENTORY]?.name || 'Inventory Officer',
-                    recipient_phone: staffDirectory[ROLES.INVENTORY]?.whatsapp_number || staffDirectory[ROLES.INVENTORY]?.phone,
+                    recipient_telegram: invTg.tg,
+                    recipient_telegram_chat_id: invTg.chatId,
                     recipient_role: 'Inventory Officer',
                     target: {
                         tab: 'orders',
@@ -310,7 +312,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 SELECT sr.id, sr.materials_needed, sr.urgency, sr.target_date, 
                        COALESCE(po.po_number, 'WH-STOCK-BOM') as po_number, 
                        COALESCE(c.company_name, 'Warehouse Inventory') as company_name,
-                       u.name as requester_name, u.phone as requester_phone, u.whatsapp_number as requester_whatsapp
+                       u.name as requester_name, u.telegram_chat_id as requester_tg_chat_id, u.telegram_username as requester_tg_username
                 FROM supply_requests sr
                 LEFT JOIN purchase_orders po ON sr.po_id = po.id
                 LEFT JOIN clients c ON po.client_id = c.id
@@ -319,6 +321,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 ORDER BY sr.created_at DESC
             `).all();
 
+            const purTg = staffTg(ROLES.PURCHASING);
             for (const sr of pendingRequisitions) {
                 const poRef = sr.po_number || 'Warehouse Stock BOM';
                 items.push(createActionItem({
@@ -329,7 +332,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: sr.urgency === 'CRITICAL' ? 'CRITICAL' : 'HIGH',
                     icon: '🛒',
                     recipient_name: staffDirectory[ROLES.PURCHASING]?.name || 'Purchasing Officer',
-                    recipient_phone: staffDirectory[ROLES.PURCHASING]?.whatsapp_number || staffDirectory[ROLES.PURCHASING]?.phone || sr.requester_whatsapp || sr.requester_phone,
+                    recipient_telegram: purTg.tg || sr.requester_tg_username || sr.requester_tg_chat_id,
+                    recipient_telegram_chat_id: purTg.chatId || sr.requester_tg_chat_id,
                     recipient_role: 'Purchasing Officer',
                     target: {
                         tab: 'purchasing',
@@ -343,7 +347,7 @@ router.get('/pending', authenticateToken, (req, res) => {
             // QC Declined Requisitions awaiting Purchasing Response
             const qcDeclinedRequisitions = db.prepare(`
                 SELECT sr.id, sr.materials_needed, sr.qc_notes, po.po_number, c.company_name,
-                       qcu.name as qc_inspector_name, qcu.phone as qc_inspector_phone, qcu.whatsapp_number as qc_inspector_whatsapp
+                       qcu.name as qc_inspector_name, qcu.telegram_chat_id as qc_tg_chat_id, qcu.telegram_username as qc_tg_username
                 FROM supply_requests sr
                 LEFT JOIN purchase_orders po ON sr.po_id = po.id
                 LEFT JOIN clients c ON po.client_id = c.id
@@ -362,7 +366,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'CRITICAL',
                     icon: '⚠️',
                     recipient_name: staffDirectory[ROLES.PURCHASING]?.name || 'Purchasing Officer',
-                    recipient_phone: staffDirectory[ROLES.PURCHASING]?.whatsapp_number || staffDirectory[ROLES.PURCHASING]?.phone || sr.qc_inspector_whatsapp || sr.qc_inspector_phone,
+                    recipient_telegram: purTg.tg || sr.qc_tg_username || sr.qc_tg_chat_id,
+                    recipient_telegram_chat_id: purTg.chatId || sr.qc_tg_chat_id,
                     recipient_role: 'Purchasing Officer',
                     target: {
                         tab: 'purchasing',
@@ -377,16 +382,15 @@ router.get('/pending', authenticateToken, (req, res) => {
         // 4b. Quality Control (QC) Department: Incoming Raw Materials Pending Quality Checking
         if (role === ROLES.SUPER_ADMIN || role === ROLES.IT_ADMIN || role === ROLES.ADMIN || role === ROLES.QC || role === ROLES.CEO) {
             const pendingQcRequisitions = db.prepare(`
-                SELECT sr.id, sr.materials_needed, sr.urgency, po.po_number, c.company_name,
-                       u.name as requester_name, u.phone as requester_phone, u.whatsapp_number as requester_whatsapp
+                SELECT sr.id, sr.materials_needed, sr.urgency, po.po_number, c.company_name
                 FROM supply_requests sr
                 LEFT JOIN purchase_orders po ON sr.po_id = po.id
                 LEFT JOIN clients c ON po.client_id = c.id
-                LEFT JOIN users u ON sr.requested_by = u.id
                 WHERE sr.status = 'PENDING_QC'
                 ORDER BY sr.updated_at DESC
             `).all();
 
+            const qcTg = staffTg(ROLES.QC);
             for (const sr of pendingQcRequisitions) {
                 const poRef = sr.po_number || 'WH-STOCK-BOM';
                 items.push(createActionItem({
@@ -397,7 +401,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: sr.urgency === 'CRITICAL' ? 'CRITICAL' : 'HIGH',
                     icon: '🔬',
                     recipient_name: staffDirectory[ROLES.QC]?.name || 'Quality Control Inspector',
-                    recipient_phone: staffDirectory[ROLES.QC]?.whatsapp_number || staffDirectory[ROLES.QC]?.phone,
+                    recipient_telegram: qcTg.tg,
+                    recipient_telegram_chat_id: qcTg.chatId,
                     recipient_role: 'QC Inspector',
                     target: {
                         tab: 'purchasing',
@@ -411,6 +416,7 @@ router.get('/pending', authenticateToken, (req, res) => {
 
         // 5. Production & Compounding Department: Ready for Job Order / Compounding Batches & SO Queue Reminders
         if (role === ROLES.SUPER_ADMIN || role === ROLES.IT_ADMIN || role === ROLES.ADMIN || role === ROLES.PRODUCTION || role === ROLES.COMPOUNDING) {
+            const prodTg = staffTg(ROLES.PRODUCTION);
             try {
                 const ordersRouter = require('./orders');
                 if (ordersRouter && typeof ordersRouter.evaluateOrderRemindersAndAutoPrioritize === 'function') {
@@ -457,7 +463,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                             urgency: 'CRITICAL',
                             icon: '⏰',
                             recipient_name: staffDirectory[ROLES.PRODUCTION]?.name || 'Production Supervisor',
-                            recipient_phone: staffDirectory[ROLES.PRODUCTION]?.whatsapp_number || staffDirectory[ROLES.PRODUCTION]?.phone,
+                            recipient_telegram: prodTg.tg,
+                            recipient_telegram_chat_id: prodTg.chatId,
                             recipient_role: 'Production Supervisor',
                             target: {
                                 tab: 'overview',
@@ -493,7 +500,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                         urgency: 'MEDIUM',
                         icon: '🧪',
                         recipient_name: staffDirectory[ROLES.PRODUCTION]?.name || 'Production Supervisor',
-                        recipient_phone: staffDirectory[ROLES.PRODUCTION]?.whatsapp_number || staffDirectory[ROLES.PRODUCTION]?.phone,
+                        recipient_telegram: prodTg.tg,
+                        recipient_telegram_chat_id: prodTg.chatId,
                         recipient_role: 'Production Supervisor',
                         target: {
                             tab: 'job-orders',
@@ -514,6 +522,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 ORDER BY pb.created_at DESC
             `).all();
 
+            const supTg = staffTg(ROLES.SUPER_ADMIN);
             for (const ov of pendingOverruns) {
                 items.push(createActionItem({
                     id: `prod-ovr-${ov.id}`,
@@ -523,7 +532,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '⚠️',
                     recipient_name: staffDirectory[ROLES.PRODUCTION]?.name || 'Production Supervisor',
-                    recipient_phone: staffDirectory[ROLES.PRODUCTION]?.whatsapp_number || staffDirectory[ROLES.PRODUCTION]?.phone || staffDirectory[ROLES.SUPER_ADMIN]?.phone,
+                    recipient_telegram: prodTg.tg || supTg.tg,
+                    recipient_telegram_chat_id: prodTg.chatId || supTg.chatId,
                     recipient_role: 'Production Supervisor',
                     target: {
                         tab: 'compounding',
@@ -549,6 +559,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 LIMIT 8
             `).all();
 
+            const qcTg = staffTg(ROLES.QC);
             for (const b of batchesForInspection) {
                 items.push(createActionItem({
                     id: `qc-batch-${b.id}`,
@@ -558,7 +569,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '🔬',
                     recipient_name: staffDirectory[ROLES.QC]?.name || 'Quality Control Inspector',
-                    recipient_phone: staffDirectory[ROLES.QC]?.whatsapp_number || staffDirectory[ROLES.QC]?.phone,
+                    recipient_telegram: qcTg.tg,
+                    recipient_telegram_chat_id: qcTg.chatId,
                     recipient_role: 'QC Inspector',
                     target: {
                         tab: 'production',
@@ -580,6 +592,8 @@ router.get('/pending', authenticateToken, (req, res) => {
             `).get().count;
 
             if (unbilledCount > 0) {
+                const accTg = staffTg(ROLES.ACCOUNTING);
+                const ceoTg = staffTg(ROLES.CEO);
                 items.push(createActionItem({
                     id: 'ceo-unbilled-drs',
                     category: 'EXECUTIVE',
@@ -588,7 +602,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'MEDIUM',
                     icon: '👑',
                     recipient_name: staffDirectory[ROLES.ACCOUNTING]?.name || 'Senior Accountant',
-                    recipient_phone: staffDirectory[ROLES.ACCOUNTING]?.whatsapp_number || staffDirectory[ROLES.ACCOUNTING]?.phone || staffDirectory[ROLES.CEO]?.phone,
+                    recipient_telegram: accTg.tg || ceoTg.tg,
+                    recipient_telegram_chat_id: accTg.chatId || ceoTg.chatId,
                     recipient_role: 'Senior Accountant / CEO',
                     target: {
                         tab: 'invoices',
@@ -612,6 +627,7 @@ router.get('/pending', authenticateToken, (req, res) => {
                 LIMIT 5
             `).all();
 
+            const whTg = staffTg(ROLES.WAREHOUSE);
             for (const rb of readyBatches) {
                 items.push(createActionItem({
                     id: `dr-ready-${rb.id}`,
@@ -621,7 +637,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'MEDIUM',
                     icon: '🚚',
                     recipient_name: staffDirectory[ROLES.WAREHOUSE]?.name || 'Logistics & Warehouse Officer',
-                    recipient_phone: staffDirectory[ROLES.WAREHOUSE]?.whatsapp_number || staffDirectory[ROLES.WAREHOUSE]?.phone,
+                    recipient_telegram: whTg.tg,
+                    recipient_telegram_chat_id: whTg.chatId,
                     recipient_role: 'Logistics & Warehouse',
                     target: {
                         tab: 'deliveries',
@@ -636,7 +653,8 @@ router.get('/pending', authenticateToken, (req, res) => {
         // 7. Client Portal Pending Items: Dispatched DRs awaiting Signature / Invoices
         if (role === ROLES.CLIENT && clientId) {
             const pendingSignDRs = db.prepare(`
-                SELECT dr.id, dr.dr_number, dr.dispatched_at, dr.vehicle_plate, c.phone as client_phone, c.contact_person, c.company_name
+                SELECT dr.id, dr.dr_number, dr.dispatched_at, dr.vehicle_plate, c.contact_person, c.company_name,
+                       c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                 FROM delivery_receipts dr
                 JOIN clients c ON dr.client_id = c.id
                 WHERE dr.client_id = ?
@@ -653,7 +671,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'CRITICAL',
                     icon: '✍️',
                     recipient_name: dr.contact_person || dr.company_name,
-                    recipient_phone: dr.client_phone,
+                    recipient_telegram: dr.client_tg_username || dr.client_tg_chat_id,
+                    recipient_telegram_chat_id: dr.client_tg_chat_id,
                     recipient_role: 'Client Signatory',
                     target: {
                         tab: 'deliveries',
@@ -667,7 +686,8 @@ router.get('/pending', authenticateToken, (req, res) => {
             // Unpaid Invoices
             const unpaidInvoices = db.prepare(`
                 SELECT inv.id, inv.invoice_number, inv.total_amount, inv.balance_due, inv.due_date,
-                       c.phone as client_phone, c.contact_person, c.company_name
+                       c.contact_person, c.company_name,
+                       c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                 FROM sales_invoices inv
                 JOIN clients c ON inv.client_id = c.id
                 WHERE inv.client_id = ?
@@ -684,7 +704,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                     urgency: 'HIGH',
                     icon: '💳',
                     recipient_name: inv.contact_person || inv.company_name,
-                    recipient_phone: inv.client_phone,
+                    recipient_telegram: inv.client_tg_username || inv.client_tg_chat_id,
+                    recipient_telegram_chat_id: inv.client_tg_chat_id,
                     recipient_role: 'Client Accounts Payable',
                     target: {
                         tab: 'invoices',
@@ -700,7 +721,8 @@ router.get('/pending', authenticateToken, (req, res) => {
         if (ADMIN_ROLES.includes(role)) {
             try {
                 const allPendingDRs = db.prepare(`
-                    SELECT dr.id, dr.dr_number, c.phone as client_phone, c.contact_person, c.company_name
+                    SELECT dr.id, dr.dr_number, c.contact_person, c.company_name,
+                           c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                     FROM delivery_receipts dr
                     JOIN clients c ON dr.client_id = c.id
                     WHERE dr.status IN ('DISPATCHED', 'PENDING_CLIENT_ACCEPTANCE')
@@ -716,7 +738,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                         urgency: 'HIGH',
                         icon: '✍️',
                         recipient_name: dr.contact_person || dr.company_name,
-                        recipient_phone: dr.client_phone,
+                        recipient_telegram: dr.client_tg_username || dr.client_tg_chat_id,
+                        recipient_telegram_chat_id: dr.client_tg_chat_id,
                         recipient_role: 'Client Signatory',
                         target: { tab: 'deliveries', drId: dr.id, drNumber: dr.dr_number, action: 'VIEW_DR' }
                     }));
@@ -724,7 +747,8 @@ router.get('/pending', authenticateToken, (req, res) => {
 
                 const allUnpaid = db.prepare(`
                     SELECT inv.id, inv.invoice_number, inv.balance_due, inv.due_date,
-                           c.phone as client_phone, c.contact_person, c.company_name
+                           c.contact_person, c.company_name,
+                           c.telegram_chat_id as client_tg_chat_id, c.telegram_username as client_tg_username
                     FROM sales_invoices inv
                     JOIN clients c ON inv.client_id = c.id
                     WHERE inv.status IN ('UNPAID', 'PARTIALLY_PAID')
@@ -740,7 +764,8 @@ router.get('/pending', authenticateToken, (req, res) => {
                         urgency: 'MEDIUM',
                         icon: '💳',
                         recipient_name: inv.contact_person || inv.company_name,
-                        recipient_phone: inv.client_phone,
+                        recipient_telegram: inv.client_tg_username || inv.client_tg_chat_id,
+                        recipient_telegram_chat_id: inv.client_tg_chat_id,
                         recipient_role: 'Client Accounts Payable',
                         target: { tab: 'invoices', invoiceId: inv.id, invoiceNumber: inv.invoice_number, action: 'VIEW_INVOICE' }
                     }));
@@ -750,7 +775,7 @@ router.get('/pending', authenticateToken, (req, res) => {
             }
         }
 
-        // Every notification is also copied to the Admin (WhatsApp / SMS CC)
+        // Every notification is also copied to the Admin (Telegram Bot CC)
         const adminContact = resolveAdminContact();
         for (const it of items) attachAdminCopy(it, adminContact);
 
@@ -758,7 +783,12 @@ router.get('/pending', authenticateToken, (req, res) => {
             success: true,
             totalPending: items.length,
             role,
-            admin_contact: adminContact ? { name: adminContact.name, role: adminContact.role, phone: adminContact.phone } : null,
+            admin_contact: adminContact ? {
+                name: adminContact.name,
+                role: adminContact.role,
+                telegram: adminContact.telegram,
+                telegram_chat_id: adminContact.telegram_chat_id
+            } : null,
             items
         });
     } catch (err) {
@@ -769,7 +799,7 @@ router.get('/pending', authenticateToken, (req, res) => {
 
 /**
  * POST /api/notifications/log-action-alert
- * Log that an action required alert was sent via WhatsApp or SMS for audit and tracking
+ * Log that an action required alert was sent via Telegram for audit and tracking
  */
 router.post('/log-action-alert', authenticateToken, (req, res) => {
     try {
@@ -783,7 +813,7 @@ router.post('/log-action-alert', authenticateToken, (req, res) => {
             action: 'DISPATCH_ACTION_ALERT',
             entityType: 'NOTIFICATION',
             entityId: notification_id || 'GENERAL',
-            details: { channel: channel || 'WHATSAPP', recipient_phone, title },
+            details: { channel: channel || 'TELEGRAM', recipient_phone, title },
             ipAddress: req.ip
         });
 
@@ -794,8 +824,169 @@ router.post('/log-action-alert', authenticateToken, (req, res) => {
 });
 
 /**
+ * POST /api/notifications/send-telegram
+ * Trigger an immediate reminder notification push directly via Telegram Bot API
+ */
+router.post('/send-telegram', authenticateToken, async (req, res) => {
+    try {
+        const { chat_id, text, notification_id, title } = req.body || {};
+        if (!text) {
+            return res.status(400).json({ success: false, error: 'Message text is required.' });
+        }
+
+        const sendResult = await sendTelegramMessage({
+            chatId: chat_id || undefined,
+            text,
+            parseMode: 'HTML'
+        });
+
+        logAudit({
+            userId: req.user.id,
+            userName: req.user.name,
+            userRole: req.user.role,
+            action: 'SEND_TELEGRAM_REMINDER',
+            entityType: 'NOTIFICATION',
+            entityId: notification_id || 'GENERAL',
+            details: { chat_id: chat_id || null, title, result: sendResult },
+            ipAddress: req.ip
+        });
+
+        return res.json({
+            success: !!sendResult.success,
+            telegramSent: !!sendResult.success,
+            needsChatId: !!sendResult.needsChatId,
+            botUsername: sendResult.botUsername || 'NKBManufbot',
+            message: sendResult.success ? 'Telegram reminder sent directly via Bot!' : (sendResult.error || 'Could not send Telegram message.'),
+            data: sendResult
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
+ * GET /api/notifications/telegram-updates
+ * Discover users/groups that recently messaged the Telegram bot so Chat IDs can be linked in 1 click
+ */
+router.get('/telegram-updates', authenticateToken, async (req, res) => {
+    try {
+        const { getTelegramUpdates } = require('../services/telegramService');
+        const updates = await getTelegramUpdates();
+        return res.json(updates);
+    } catch (err) {
+        return res.status(500).json({ success: false, chats: [], error: err.message });
+    }
+});
+
+/**
+ * POST /api/notifications/send-telegram-briefing
+ * Send a formatted briefing summary directly via Telegram Bot API
+ */
+router.post('/send-telegram-briefing', authenticateToken, async (req, res) => {
+    try {
+        const { chat_id, text, items_count } = req.body || {};
+        if (!text) {
+            return res.status(400).json({ success: false, error: 'Briefing message text is required.' });
+        }
+
+        const sendResult = await sendTelegramMessage({
+            chatId: chat_id || undefined,
+            text,
+            parseMode: 'HTML'
+        });
+
+        logAudit({
+            userId: req.user.id,
+            userName: req.user.name,
+            userRole: req.user.role,
+            action: 'SEND_TELEGRAM_BRIEFING',
+            entityType: 'NOTIFICATION',
+            entityId: 'BRIEFING',
+            details: { chat_id: chat_id || null, items_count, result: sendResult },
+            ipAddress: req.ip
+        });
+
+        return res.json({
+            success: !!sendResult.success,
+            telegramSent: !!sendResult.success,
+            needsChatId: !!sendResult.needsChatId,
+            botUsername: sendResult.botUsername || 'NKBManufbot',
+            message: sendResult.success ? 'Telegram Action Briefing sent directly via Bot!' : (sendResult.error || 'Could not send Telegram briefing.'),
+            data: sendResult
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
+ * GET /api/notifications/telegram-settings
+ * Retrieve current Telegram Bot configuration status
+ */
+router.get('/telegram-settings', authenticateToken, async (req, res) => {
+    try {
+        const { getTelegramConfig, testTelegramConnection } = require('../services/telegramService');
+        const config = getTelegramConfig();
+        const testResult = config.botToken ? await testTelegramConnection() : { success: false, error: 'No token configured.' };
+
+        return res.json({
+            success: true,
+            configured: !!config.botToken,
+            botTokenMasked: config.botToken ? `${config.botToken.substring(0, 6)}...${config.botToken.slice(-4)}` : null,
+            defaultChatId: config.defaultChatId || null,
+            botUsername: config.botUsername || (testResult.bot?.username || 'NKBManufbot'),
+            connectionTest: testResult
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
+ * POST /api/notifications/telegram-settings
+ * Configure Telegram Bot Token and Default Chat ID
+ */
+router.post('/telegram-settings', authenticateToken, async (req, res) => {
+    try {
+        const { bot_token, default_chat_id, bot_username } = req.body;
+        const isMysql = process.env.DB_DRIVER === 'mysql';
+
+        const saveSetting = (k, v) => {
+            if (isMysql) {
+                db.prepare(`
+                    INSERT INTO system_settings (setting_key, setting_value)
+                    VALUES (?, ?)
+                    ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = CURRENT_TIMESTAMP
+                `).run(k, v || '');
+            } else {
+                db.prepare(`
+                    INSERT INTO system_settings (setting_key, setting_value, updated_at)
+                    VALUES (?, ?, datetime('now', 'localtime'))
+                    ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = datetime('now', 'localtime')
+                `).run(k, v || '');
+            }
+        };
+
+        if (bot_token !== undefined && bot_token.trim() !== '') saveSetting('telegram_bot_token', bot_token.trim());
+        if (default_chat_id !== undefined) saveSetting('telegram_default_chat_id', default_chat_id.trim());
+        if (bot_username !== undefined && bot_username.trim() !== '') saveSetting('telegram_bot_username', bot_username.trim().replace(/^@/, ''));
+
+        const { testTelegramConnection } = require('../services/telegramService');
+        const test = await testTelegramConnection();
+
+        return res.json({
+            success: true,
+            message: 'Telegram Bot settings saved successfully.',
+            test
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
  * GET /api/notifications/summary-message
- * Generate multi-item WhatsApp and SMS summary text for all pending action required tasks
+ * Generate multi-item Telegram summary text for all pending action required tasks
  */
 router.get('/summary-message', authenticateToken, (req, res) => {
     try {
@@ -803,19 +994,14 @@ router.get('/summary-message', authenticateToken, (req, res) => {
         const user = req.user;
         const role = normalizeRole(user.role);
 
-        // Fetch pending items using the internal logic
-        const items = [];
-        // Helper to format summary
-        const summaryText = `📋 *NKB ACTION REQUIRED SUMMARY (${role})*\nTotal Pending: Check portal for live details.\n👉 Portal: ${baseUrl}/admin.html`;
+        const summaryText = `📋 <b>NKB ACTION REQUIRED SUMMARY (${role})</b>\nTotal Pending: Check portal for live details.\n👉 <b>Portal:</b> ${baseUrl}/admin.html`;
 
-        const whatsappUrl = getWhatsAppUrl('', summaryText);
-        const smsUrl = getSmsUrl('', summaryText);
+        const telegramUrl = getTelegramUrl('', summaryText);
 
         return res.json({
             success: true,
             role,
-            whatsappUrl,
-            smsUrl,
+            telegramUrl,
             summaryText
         });
     } catch (err) {

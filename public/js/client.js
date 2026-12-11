@@ -825,18 +825,35 @@ async function loadClientOrders() {
     if (res.success && res.data && res.data.length > 0) {
         tbody.innerHTML = res.data.map(po => {
             const itemsList = (po.items && po.items.length > 0)
-                ? po.items.map(it => `
-                    <div class="flex items-center justify-between text-[11px] bg-slate-50 hover:bg-indigo-50/50 p-2 rounded-xl border border-slate-200 transition mb-1 last:mb-0">
-                        <div class="truncate max-w-[150px]">
-                            <span class="font-black text-slate-950 text-xs block truncate" title="${it.product_name}">${it.product_name}</span>
-                            <span class="text-[10px] text-indigo-900 font-mono font-bold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200 inline-block mt-0.5">${it.sku}</span>
+                ? po.items.map(it => {
+                    const target = Number(it.target_quantity) || 0;
+                    const del = Number(it.delivered_quantity != null ? it.delivered_quantity : (it.total_delivered || 0));
+                    const pct = target > 0 ? Math.min(100, Math.round((del / target) * 100)) : (del > 0 ? 100 : 0);
+                    const barColor = (po.status === 'COMPLETED' || (del >= target && target > 0)) ? 'bg-emerald-500' : (del > 0 ? 'bg-amber-500' : 'bg-slate-300');
+                    return `
+                    <div class="bg-slate-50 hover:bg-indigo-50/50 p-2 rounded-xl border border-slate-200 transition mb-1 last:mb-0">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <div class="truncate max-w-[150px]">
+                                <span class="font-black text-slate-950 text-xs block truncate" title="${it.product_name}">${it.product_name}</span>
+                                <span class="text-[10px] text-indigo-900 font-mono font-bold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200 inline-block mt-0.5">${it.sku}</span>
+                            </div>
+                            <div class="text-right font-mono ml-2 flex-shrink-0">
+                                <span class="font-black text-slate-950 text-xs block">${NKB.formatNumber(it.target_quantity)} ${it.unit || 'pcs'}</span>
+                                <span class="text-[10px] text-emerald-900 font-bold font-mono">@ ₱${Number(it.unit_price).toFixed(2)}</span>
+                            </div>
                         </div>
-                        <div class="text-right font-mono ml-2 flex-shrink-0">
-                            <span class="font-black text-slate-950 text-xs block">${NKB.formatNumber(it.target_quantity)} ${it.unit || 'pcs'}</span>
-                            <span class="text-[10px] text-emerald-900 font-bold font-mono">@ ₱${Number(it.unit_price).toFixed(2)}</span>
+                        <div class="mt-1.5 pt-1 border-t border-slate-200/70">
+                            <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                                <span class="font-bold text-slate-600">Delivered: ${NKB.formatNumber(del)} / ${NKB.formatNumber(target)}</span>
+                                <span class="font-black ${pct >= 100 ? 'text-emerald-700' : (del > 0 ? 'text-amber-700' : 'text-slate-500')}">${pct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
                         </div>
                     </div>
-                `).join('')
+                `;
+                }).join('')
                 : '<span class="text-slate-400 italic text-[11px]">No items</span>';
 
             const isVoided = po.status === 'VOIDED';

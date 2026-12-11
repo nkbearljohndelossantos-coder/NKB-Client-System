@@ -72,12 +72,18 @@
                     </button>
 
                     <!-- User Identity Block (Clickable to open profile) -->
-                    <button type="button" onclick="openMyProfileModal()" class="text-right hidden sm:flex flex-col items-end justify-center hover:opacity-80 transition cursor-pointer group leading-tight max-w-[100px] md:max-w-[130px] lg:max-w-[170px] flex-shrink-0 overflow-hidden" title="Click to view & edit Profile / WhatsApp Number">
+                    <button type="button" onclick="openMyProfileModal()" class="text-right hidden sm:flex flex-col items-end justify-center hover:opacity-80 transition cursor-pointer group leading-tight max-w-[100px] md:max-w-[130px] lg:max-w-[170px] flex-shrink-0 overflow-hidden" title="Click to view & edit Profile / Telegram Bot">
                         <div id="nav-user-name" class="text-xs font-semibold text-slate-200 group-hover:text-indigo-300 truncate w-full text-right flex items-center justify-end gap-1">
                             <span class="truncate">Admin</span>
                             <span class="text-[10px] text-slate-400 group-hover:text-indigo-400 flex-shrink-0">✏️</span>
                         </div>
                         <div id="nav-user-role" class="text-[10px] text-slate-400 font-medium truncate w-full text-right">SUPER_ADMIN</div>
+                    </button>
+
+                    <!-- Telegram Bot Button -->
+                    <button type="button" onclick="window.NKB_Agents && window.NKB_Agents.openTelegramSettingsModal()" class="px-2 sm:px-2.5 py-1 bg-sky-950/60 hover:bg-sky-900/60 text-sky-300 hover:text-sky-200 border border-sky-700/50 rounded-lg text-xs font-medium transition inline-flex items-center gap-1 cursor-pointer flex-shrink-0" title="Telegram Bot (@NKBManufbot) Settings & Auto-Detect">
+                        <span>✈️</span>
+                        <span class="hidden xl:inline">Telegram</span>
                     </button>
 
                     <!-- Profile Button -->
