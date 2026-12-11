@@ -20224,7 +20224,10 @@ function renderPOMonitorReceipts(orders) {
                             <span>🌸</span><span>${poCategory}</span>
                         </span>
                     </div>
-                    <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div class="po-monitor-card-actions flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <button type="button" onclick="sendPOMonitorReceiptToTelegram(${idx}, '${po.id}', this)" style="background-color:#0284c7;color:#ffffff;" class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 shadow-xs cursor-pointer" title="Send one JPEG copy of this PO Receipt to the Telegram group">
+                            <span>✈️</span><span>Send to Telegram</span>
+                        </button>
                         <a href="/print-po.html?id=${po.id}" target="_blank" class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] sm:text-xs font-bold transition inline-flex items-center gap-1 shadow-xs" title="Open Full Sheet Printable Version">
                             <span>🖨️</span><span>Print</span>
                         </a>
@@ -20459,6 +20462,88 @@ function renderPOMonitorReceipts(orders) {
     poMonitorCurrentIndex = 0;
     updatePOMonitorCounter(0, orders.length);
 }
+
+/**
+ * Captures a PO Monitor receipt card as one JPEG image and sends it to the configured Telegram group.
+ */
+async function sendPOMonitorReceiptToTelegram(cardIdx, poId, btnEl) {
+    const cardEl = document.getElementById(`po-receipt-card-${cardIdx}`);
+    if (!cardEl) return;
+
+    if (typeof window.html2canvas !== 'function') {
+        if (NKB.showToast) NKB.showToast('JPEG capture library is still loading. Please try again.', 'error');
+        else alert('JPEG capture library is still loading. Please try again.');
+        return;
+    }
+
+    const po = (poMonitorCachedOrders || []).find(o => String(o.id) === String(poId)) || {};
+    const docCode = po.so_number || po.po_number || `PO-${String(poId).slice(0, 8)}`;
+    const clientName = po.company_name || '';
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+
+    try {
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<span>⏳</span><span>JPEG...</span>';
+        }
+
+        const canvas = await window.html2canvas(cardEl, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            ignoreElements: (el) => el.classList && el.classList.contains('po-monitor-card-actions')
+        });
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+        if (btnEl) btnEl.innerHTML = '<span>✈️</span><span>Sending...</span>';
+
+        const safeCode = String(docCode).replace(/[^a-zA-Z0-9._-]/g, '_');
+        const caption = `📄 <b>PO Monitor Receipt: ${docCode}</b>` + (clientName ? `\n🏢 ${clientName}` : '');
+
+        const res = await NKB.api('/api/notifications/send-telegram-photo', {
+            method: 'POST',
+            body: JSON.stringify({
+                image_base64: jpegDataUrl,
+                filename: `${safeCode}.jpg`,
+                caption
+            })
+        });
+
+        if (res && res.telegramSent) {
+            if (NKB.showToast) NKB.showToast(`✈️ Sent ${docCode}.jpg to Telegram group!`, 'success');
+            if (btnEl) btnEl.innerHTML = '<span>✅</span><span>Sent!</span>';
+            setTimeout(() => {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                }
+            }, 3000);
+        } else {
+            if (res && res.needsChatId && window.NKB_Agents && typeof window.NKB_Agents.openTelegramSettingsModal === 'function') {
+                if (NKB.showToast) NKB.showToast('Please set your Telegram Group Chat ID first.', 'warning');
+                window.NKB_Agents.openTelegramSettingsModal();
+            } else {
+                const msg = (res && (res.message || res.error)) || 'Failed to send PO Receipt to Telegram.';
+                if (NKB.showToast) NKB.showToast(msg, 'error');
+                else alert(msg);
+            }
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+        }
+    } catch (err) {
+        console.error('sendPOMonitorReceiptToTelegram error:', err);
+        if (NKB.showToast) NKB.showToast('Error sending to Telegram: ' + (err.message || err), 'error');
+        else alert('Error sending to Telegram: ' + (err.message || err));
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origHtml;
+        }
+    }
+}
+window.sendPOMonitorReceiptToTelegram = sendPOMonitorReceiptToTelegram;
 
 /**
  * Setup IntersectionObserver to track visible receipt as user scrolls/swipes
