@@ -920,6 +920,56 @@ router.post('/send-telegram-briefing', authenticateToken, async (req, res) => {
 });
 
 /**
+ * POST /api/notifications/send-telegram-photo
+ * Send a JPEG image (e.g. SO Receipt) directly to the configured Telegram group or chat_id
+ */
+router.post('/send-telegram-photo', authenticateToken, async (req, res) => {
+    try {
+        const { chat_id, image_base64, filename, caption } = req.body || {};
+        if (!image_base64) {
+            return res.status(400).json({ success: false, error: 'Image data (image_base64) is required.' });
+        }
+
+        const base64Data = String(image_base64).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const imageBuffer = Buffer.from(base64Data, 'base64');
+        if (!imageBuffer || imageBuffer.length === 0) {
+            return res.status(400).json({ success: false, error: 'Invalid base64 image data.' });
+        }
+
+        const { sendTelegramPhoto } = require('../services/telegramService');
+        const sendResult = await sendTelegramPhoto({
+            chatId: chat_id || undefined,
+            imageBuffer,
+            filename: filename || 'so-receipt.jpg',
+            caption: caption || '',
+            parseMode: 'HTML'
+        });
+
+        logAudit({
+            userId: req.user.id,
+            userName: req.user.name,
+            userRole: req.user.role,
+            action: 'SEND_TELEGRAM_PHOTO',
+            entityType: 'NOTIFICATION',
+            entityId: filename || 'SO_RECEIPT',
+            details: { chat_id: chat_id || null, bytes: imageBuffer.length, result: sendResult },
+            ipAddress: req.ip
+        });
+
+        return res.json({
+            success: !!sendResult.success,
+            telegramSent: !!sendResult.success,
+            needsChatId: !!sendResult.needsChatId,
+            botUsername: sendResult.botUsername || 'NKBManufbot',
+            message: sendResult.success ? 'SO Receipt JPEG sent to Telegram group!' : (sendResult.error || 'Could not send Telegram photo.'),
+            data: sendResult
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
  * GET /api/notifications/telegram-settings
  * Retrieve current Telegram Bot configuration status
  */

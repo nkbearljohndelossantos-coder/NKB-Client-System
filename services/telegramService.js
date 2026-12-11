@@ -247,9 +247,120 @@ async function testTelegramConnection() {
     return { success: false, error: res.error };
 }
 
+/**
+ * Send a photo (JPEG/PNG Buffer) via Telegram Bot API (POST https://api.telegram.org/bot<TOKEN>/sendPhoto)
+ *
+ * @param {Object} options
+ * @param {string|number} [options.chatId] - Recipient numeric chat_id or @channel_username (falls back to defaultChatId)
+ * @param {Buffer} options.imageBuffer - Binary image buffer
+ * @param {string} [options.filename='so-receipt.jpg'] - Filename for Telegram upload
+ * @param {string} [options.caption=''] - Optional photo caption
+ * @param {string} [options.parseMode='HTML'] - 'HTML' or 'Markdown'
+ * @returns {Promise<{success: boolean, messageId?: number, chatId?: string, needsChatId?: boolean, botUsername?: string, error?: string}>}
+ */
+function sendTelegramPhoto({ chatId, imageBuffer, filename = 'so-receipt.jpg', caption = '', parseMode = 'HTML' }) {
+    return new Promise((resolve) => {
+        const config = getTelegramConfig();
+        const token = config.botToken;
+        const targetChatId = (chatId !== undefined && chatId !== null && String(chatId).trim() !== '')
+            ? String(chatId).trim()
+            : config.defaultChatId;
+
+        if (!token) {
+            return resolve({
+                success: false,
+                needsToken: true,
+                botUsername: config.botUsername,
+                error: 'Telegram Bot Token is not configured.'
+            });
+        }
+
+        if (!targetChatId) {
+            return resolve({
+                success: false,
+                needsChatId: true,
+                botUsername: config.botUsername,
+                error: 'No Telegram group/chat ID configured. Set Default Group Chat ID in Telegram Settings.'
+            });
+        }
+
+        if (!imageBuffer || !Buffer.isBuffer(imageBuffer) || imageBuffer.length === 0) {
+            return resolve({ success: false, error: 'Image buffer is empty or invalid.' });
+        }
+
+        const boundary = '----NKBTelegramBoundary' + Date.now().toString(16) + Math.random().toString(16).slice(2);
+        const parts = [];
+        const addField = (name, value) => {
+            parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`, 'utf8'));
+        };
+
+        addField('chat_id', targetChatId);
+        if (caption) {
+            addField('caption', caption);
+            addField('parse_mode', parseMode);
+        }
+
+        const safeFilename = String(filename || 'so-receipt.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+        parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="photo"; filename="${safeFilename}"\r\nContent-Type: image/jpeg\r\n\r\n`, 'utf8'));
+        parts.push(imageBuffer);
+        parts.push(Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8'));
+
+        const bodyBuffer = Buffer.concat(parts);
+
+        const options = {
+            hostname: 'api.telegram.org',
+            port: 443,
+            path: `/bot${token}/sendPhoto`,
+            method: 'POST',
+            headers: {
+                'Content-Type': `multipart/form-data; boundary=${boundary}`,
+                'Content-Length': bodyBuffer.length
+            },
+            timeout: 20000
+        };
+
+        const req = https.request(options, (res) => {
+            let body = '';
+            res.on('data', (chunk) => { body += chunk; });
+            res.on('end', () => {
+                try {
+                    const parsed = JSON.parse(body);
+                    if (parsed.ok) {
+                        return resolve({
+                            success: true,
+                            messageId: parsed.result?.message_id,
+                            chatId: targetChatId
+                        });
+                    }
+                    return resolve({
+                        success: false,
+                        botUsername: config.botUsername,
+                        error: parsed.description || 'Telegram sendPhoto error.'
+                    });
+                } catch (e) {
+                    return resolve({ success: false, error: e.message });
+                }
+            });
+        });
+
+        req.on('timeout', () => {
+            req.destroy();
+            resolve({ success: false, error: 'Telegram photo upload timed out.' });
+        });
+
+        req.on('error', (err) => {
+            resolve({ success: false, error: err.message });
+        });
+
+        req.write(bodyBuffer);
+        req.end();
+    });
+}
+
 module.exports = {
     getTelegramConfig,
     sendTelegramMessage,
+    sendTelegramPhoto,
     getTelegramUpdates,
     getTelegramUrl,
     testTelegramConnection

@@ -784,6 +784,9 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" id="btn-send-telegram" onclick="sendSOReceiptToTelegram()" class="toolbar-btn" style="background: #0284c7; color: #ffffff; border-color: #0369a1; font-weight: bold;" title="Send one JPEG copy of this receipt to the Telegram group">
+                <span>✈️ Send to Telegram</span>
+            </button>
             <button type="button" onclick="startSnipping()" class="toolbar-btn toolbar-btn-snip" title="Crop or capture document as image (saved in folder SO/PO)">
                 <span>✂️ Snipping Tool</span>
             </button>
@@ -1756,6 +1759,89 @@
                 });
             } else {
                 alert('Snipping tool is loading. Please try again in a moment.');
+            }
+        }
+
+        async function sendSOReceiptToTelegram() {
+            const btn = document.getElementById('btn-send-telegram');
+            const origHtml = btn ? btn.innerHTML : '';
+            const sheet = document.getElementById('po-printable-sheet');
+            if (!sheet) return;
+
+            if (typeof window.html2canvas !== 'function') {
+                alert('JPEG capture library is still loading. Please try again in a moment.');
+                return;
+            }
+
+            const token = localStorage.getItem('nkb_token');
+            if (!token) {
+                alert('Please log in to send receipts to Telegram.');
+                return;
+            }
+
+            const titleSelect = document.getElementById('doc-title-select');
+            const chosenTitle = titleSelect ? titleSelect.value : ((document.getElementById('hdr-doc-title') && document.getElementById('hdr-doc-title').textContent) || 'SALES ORDER');
+            const docCode = (document.getElementById('meta-doc-number') && document.getElementById('meta-doc-number').textContent.trim()) || (rawPoData && (rawPoData.so_number || rawPoData.po_number)) || 'SO-RECEIPT';
+            const clientName = (rawPoData && (rawPoData.company_name || rawPoData.client_name)) || (document.getElementById('cust-name') && document.getElementById('cust-name').textContent.trim()) || '';
+
+            try {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span>⏳ Generating JPEG...</span>';
+                }
+
+                const canvas = await window.html2canvas(sheet, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false
+                });
+                const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+                if (btn) btn.innerHTML = '<span>✈️ Sending JPEG...</span>';
+
+                const safeCode = docCode.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const caption = `📄 <b>${chosenTitle}: ${docCode}</b>` + (clientName ? `\n🏢 ${clientName}` : '');
+
+                const resp = await fetch('/api/notifications/send-telegram-photo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        image_base64: jpegDataUrl,
+                        filename: `${safeCode}.jpg`,
+                        caption
+                    })
+                });
+                const data = await resp.json();
+
+                if (data && data.telegramSent) {
+                    if (btn) btn.innerHTML = '<span>✅ Sent to Telegram!</span>';
+                    setTimeout(() => {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = origHtml;
+                        }
+                    }, 3000);
+                } else {
+                    const msg = (data && data.needsChatId)
+                        ? 'No Telegram group Chat ID is configured yet. Open ✈️ Telegram in the Admin header, detect your group Chat ID, and click Save & Test.'
+                        : ((data && (data.message || data.error)) || 'Failed to send SO Receipt to Telegram.');
+                    alert(msg);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = origHtml;
+                    }
+                }
+            } catch (err) {
+                console.error('sendSOReceiptToTelegram error:', err);
+                alert('Error sending SO Receipt to Telegram: ' + (err.message || err));
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
             }
         }
     </script>
